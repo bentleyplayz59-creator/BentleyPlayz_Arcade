@@ -15,7 +15,6 @@ namespace BentleyPlayz.Arcade
     internal sealed class ModEntry : Mod
     {
         private const string BuildingId = "BentleyPlayz_Arcade";
-        private const string TextureAsset = "Mods/BentleyPlayz.Arcade/ArcadeExterior";
         private const int Scale = 4;
         private Texture2D marquee = null!;
 
@@ -29,11 +28,6 @@ namespace BentleyPlayz.Arcade
 
         private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
         {
-            if (e.NameWithoutLocale.IsEquivalentTo(TextureAsset))
-            {
-                e.LoadFromModFile<Texture2D>("assets/ArcadeExterior.png", AssetLoadPriority.Medium);
-                return;
-            }
             if (!e.NameWithoutLocale.IsEquivalentTo("Data/Buildings"))
                 return;
             e.Edit(asset =>
@@ -49,6 +43,12 @@ namespace BentleyPlayz.Arcade
                 JsonObject arcade = JsonSerializer.SerializeToNode(original)!.AsObject();
                 foreach (var property in custom)
                     arcade[property.Key] = property.Value is null ? null : JsonNode.Parse(property.Value.ToJsonString());
+
+                // Use SMAPI's actual key for the file in the assets subfolder.
+                // A manually constructed key can omit the subfolder and leave
+                // the building with an unresolved texture at runtime.
+                arcade["Texture"] = Helper.ModContent.GetActualAssetKey("assets/ArcadeExterior.png");
+
                 data[BuildingId] = JsonSerializer.Deserialize<BuildingData>(arcade.ToJsonString())!;
             });
         }
