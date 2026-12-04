@@ -2,25 +2,102 @@
   "Format": "2.9.0",
   "Changes": [
     {
-      "LogName": "Add BentleyPlayz Arcade to Robin's construction menu",
+      "LogName": "Load Arcade exterior generated from supplied Big Shed texture",
+      "Action": "Load",
+      "Target": "Mods/{{ModId}}/ArcadeExterior",
+      "FromFile": "assets/ArcadeExterior.png"
+    },
+    {
+      "LogName": "Register Arcade using the vanilla Big Shed building schema",
       "Action": "EditData",
       "Target": "Data/Buildings",
       "Entries": {
         "BentleyPlayz_Arcade": {
           "Name": "BentleyPlayz Arcade",
+          "NameForGeneralType": "Arcade",
           "Description": "A place for games, friendly competition, and fun.",
-          "Texture": "Buildings/Big Shed",
+          "Texture": "Mods/{{ModId}}/ArcadeExterior",
+          "Skins": [],
+          "DrawShadow": true,
+          "UpgradeSignTile": "-1, -1",
+          "UpgradeSignHeight": 0,
+          "Size": {
+            "X": 7,
+            "Y": 3
+          },
+          "FadeWhenBehind": true,
+          "SourceRect": {
+            "X": 0,
+            "Y": 0,
+            "Width": 0,
+            "Height": 0
+          },
+          "SeasonOffset": {
+            "X": 0,
+            "Y": 0
+          },
+          "DrawOffset": "0, 0",
+          "SortTileOffset": 0,
+          "CollisionMap": null,
+          "AdditionalPlacementTiles": null,
+          "BuildingType": null,
           "Builder": "Robin",
+          "BuildCondition": null,
+          "BuildDays": 1,
           "BuildCost": 0,
           "BuildMaterials": [
-            { "ItemId": "(O)388", "Amount": 100 },
-            { "ItemId": "(O)390", "Amount": 20 }
+            {
+              "Id": "(O)388",
+              "ItemId": "(O)388",
+              "Amount": 100
+            },
+            {
+              "Id": "(O)390",
+              "ItemId": "(O)390",
+              "Amount": 20
+            }
           ],
-          "BuildDays": 1,
-          "Size": { "X": 7, "Y": 3 },
-          "HumanDoor": { "X": 3, "Y": 2 },
+          "BuildingToUpgrade": null,
+          "MagicalConstruction": false,
+          "BuildMenuDrawOffset": {
+            "X": 0,
+            "Y": 0
+          },
+          "HumanDoor": {
+            "X": 3,
+            "Y": 2
+          },
+          "AnimalDoor": {
+            "X": -1,
+            "Y": -1,
+            "Width": 0,
+            "Height": 0
+          },
+          "AnimalDoorOpenDuration": 0,
+          "AnimalDoorOpenSound": null,
+          "AnimalDoorCloseDuration": 0,
+          "AnimalDoorCloseSound": null,
+          "NonInstancedIndoorLocation": null,
           "IndoorMap": "Shed2",
-          "IndoorMapType": "StardewValley.Shed"
+          "IndoorMapType": "StardewValley.Shed",
+          "MaxOccupants": 20,
+          "ValidOccupantTypes": [],
+          "AllowAnimalPregnancy": false,
+          "IndoorItemMoves": null,
+          "IndoorItems": null,
+          "AddMailOnBuild": null,
+          "Metadata": {},
+          "ModData": {},
+          "HayCapacity": 0,
+          "Chests": null,
+          "DefaultAction": null,
+          "AdditionalTilePropertyRadius": 0,
+          "AllowsFlooringUnderneath": true,
+          "ActionTiles": [],
+          "TileProperties": [],
+          "ItemConversions": null,
+          "DrawLayers": null,
+          "CustomFields": null
         }
       }
     }
