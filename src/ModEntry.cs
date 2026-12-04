@@ -1,7 +1,8 @@
 using System.IO;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Newtonsoft.Json.Linq;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
@@ -44,11 +45,11 @@ namespace BentleyPlayz.Arcade
                     return;
                 }
                 string path = Path.Combine(Helper.DirectoryPath, "assets", "ArcadeBuilding.json");
-                JObject custom = JObject.Parse(File.ReadAllText(path));
-                JObject arcade = JObject.FromObject(original);
-                foreach (JProperty property in custom.Properties())
-                    arcade[property.Name] = property.Value.DeepClone();
-                data[BuildingId] = arcade.ToObject<BuildingData>()!;
+                JsonObject custom = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+                JsonObject arcade = JsonSerializer.SerializeToNode(original)!.AsObject();
+                foreach (var property in custom)
+                    arcade[property.Key] = property.Value?.DeepClone();
+                data[BuildingId] = JsonSerializer.Deserialize<BuildingData>(arcade.ToJsonString())!;
             });
         }
 
