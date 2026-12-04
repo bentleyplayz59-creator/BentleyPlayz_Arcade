@@ -1,54 +1,29 @@
 # Development Notes
 
-## Project objective
+## Current build
 
-Create a farm-placeable arcade building that Robin constructs. The first release is intentionally a small, testable Content Patcher building registration.
+Content Patcher-only standalone Robin building:
+- ID: BentleyPlayz_Arcade
+- Materials: 100 Wood ((O)388), 20 Stone ((O)390)
+- Gold: 0; build time: 1 day
+- Footprint: 7x3; door: (3,2)
+- Interior: Shed2 / StardewValley.Shed
+- Exterior: ARCADE plaque generated from the supplied Big Shed texture
 
-## Confirmed initial design
+## Reference-driven generator
 
-- Internal building ID: `BentleyPlayz_Arcade`
-- Display name: `BentleyPlayz Arcade`
-- Builder: Robin
-- Build cost: 0g
-- Materials: 100 Wood (`(O)388`) and 20 Stone (`(O)390`)
-- Build duration: 1 day
-- Footprint: 7 wide x 3 high
-- Human door: tile X=3, Y=2
-- Interior map: `Shed2`
-- Interior map type: `StardewValley.Shed`
-- Initial visual: vanilla Big Shed texture
-- Content framework: Content Patcher 2.9.x only
+`tools/build_pack.py` is canonical.
+- Clones the vanilla Big Shed entry from `reference/BentleyPlayz_MoreDrinks/reference-assets/Data_Buildings.json`, verifies the reference footprint/door/interior, then overrides Arcade-specific fields. It explicitly clears BuildingToUpgrade so Arcade is not a Big Shed upgrade.
+- Uses `reference/BentleyPlayz_MoreDrinks/reference-assets/Buildings_Big Shed.png` as the pixel-art base and redraws only its plaque.
+- Parses `reference/BentleyPlayz_MoreDrinks/reference-assets/Maps_Shed2.tmx` as a map reference; the release uses the game's built-in Shed2 map and does not package this TMX.
+- Generates root content.json and the clean dist/BentleyPlayz_Arcade pack.
 
-## Reference implementation
+## Release packaging
 
-The More Drinks repository contains a working precedent for registering a Robin-built building through a Content Patcher `EditData` patch targeting `Data/Buildings`. Its cafe uses the same 7x3 footprint, door coordinate, `Shed2` interior, and `StardewValley.Shed` map type. The Arcade pack follows that established shape while using its own building ID and requested construction materials.
+Actions installs Pillow, runs the generator, validates the generated manifest/content/texture reference, then zips only dist/BentleyPlayz_Arcade. The ZIP root must be exactly BentleyPlayz_Arcade/ and include manifest.json, content.json, and assets/ArcadeExterior.png. Reference assets, scripts, workflow files, and Git metadata are excluded.
 
-The reference checkout is development-only. Do not package it, copy its nested Git metadata, or make it a dependency of this mod.
+CI does not prove Android runtime compatibility. Test Content Patcher loading, Robin's menu, materials, construction, entrance, exterior rendering, and Shed2 interior on the target Android setup.
 
-## Build and packaging rules
+## Later work
 
-1. Validate `manifest.json` and `content.json` as JSON.
-2. Validate the expected building ID, builder, materials, size, door, and interior values.
-3. Stage only `manifest.json` and `content.json` under `dist/BentleyPlayz_Arcade/`.
-4. Create a ZIP whose top-level entry is exactly `BentleyPlayz_Arcade/`.
-5. Do not include source references, Git metadata, workflow files, notes, or development tools in the installable ZIP.
-
-## Runtime verification checklist
-
-- [ ] Content Patcher detects the content pack without errors.
-- [ ] Robin's construction menu lists BentleyPlayz Arcade.
-- [ ] The displayed materials are exactly 100 Wood and 20 Stone.
-- [ ] No gold is charged.
-- [ ] Construction completes and the building appears on the farm.
-- [ ] The entrance is accessible.
-- [ ] The interior loads as the vanilla Big Shed interior.
-- [ ] No unexpected map, asset, or SMAPI errors occur.
-
-CI validation only checks file structure and expected values. It does not replace the Android in-game checklist.
-
-## Future roadmap (not part of 0.1.0)
-
-- Design a custom arcade interior after the basic building works.
-- Add roughly ten playable arcade machines, drawing on familiar Stardew Valley mini-game concepts.
-- Keep each machine as a separately testable feature.
-- Prefer Content Patcher and supported game APIs; avoid Harmony unless a later feature has no reasonable alternative.
+Only after the building is verified in-game: design a custom arcade interior and add arcade machines in separate testable milestones. Keep Harmony and a C# DLL out of the initial implementation.
