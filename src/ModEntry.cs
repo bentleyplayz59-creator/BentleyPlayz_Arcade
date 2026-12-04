@@ -53,7 +53,7 @@ namespace BentleyPlayz.Arcade
                 JsonObject custom = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
                 JsonObject arcade = JsonSerializer.SerializeToNode(original)!.AsObject();
                 foreach (var property in custom)
-                    arcade[property.Key] = JsonNode.Parse(property.Value!.ToJsonString());
+                    arcade[property.Key] = property.Value is null ? null : JsonNode.Parse(property.Value.ToJsonString());
 
                 arcade["Texture"] = exteriorAssetName.Name;
                 arcade["SourceRect"] = JsonNode.Parse("{\"X\":0,\"Y\":0,\"Width\":112,\"Height\":128}");
