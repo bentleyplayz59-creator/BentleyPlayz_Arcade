@@ -15,31 +15,60 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
+
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
       - name: Set up .NET 6
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: "6.0.x"
+          dotnet-version: 6.0.x
+
+      - name: Fetch SMAPI reference assemblies
+        continue-on-error: true
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: StardewModders/mod-reference-assemblies
+          ref: main
+          fetch-tags: false
+          fetch-depth: 1
+          path: __mod_ref_assemblies
+
+      - name: Install SMAPI reference assemblies
+        continue-on-error: true
+        run: |
+          mkdir --parents "$HOME/.steam/steamapps/common"
+          mv __mod_ref_assemblies "$HOME/.steam/steamapps/common/Stardew Valley"
+
       - name: Install image build dependency
         run: python -m pip install --disable-pip-version-check Pillow==11.1.0
+
       - name: Generate custom arcade exterior and five marquee frames
         run: python tools/build_pack.py
-      - name: Build animated marquee renderer
+
+      - name: Restore and compile the marquee renderer
         shell: bash
         run: |
-          dotnet build src/MarqueeRenderer/MarqueeRenderer.csproj --configuration Release --verbosity normal --output dist/BentleyPlayz_Arcade/MarqueeRenderer > /tmp/renderer-build.log 2>&1
+          dotnet restore src/MarqueeRenderer/MarqueeRenderer.csproj > /tmp/renderer-restore.log 2>&1
+          restore_status=$?
+          cat /tmp/renderer-restore.log
+          if [ "$restore_status" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < <(tail -n 25 /tmp/renderer-restore.log)
+            false
+          fi
+          dotnet build src/MarqueeRenderer/MarqueeRenderer.csproj -c Release --no-restore > /tmp/renderer-build.log 2>&1
           build_status=$?
           cat /tmp/renderer-build.log
           if [ "$build_status" -ne 0 ]; then
-            while IFS= read -r line; do
-              echo "::error::$line"
-            done < <(tail -n 30 /tmp/renderer-build.log)
+            while IFS= read -r line; do echo "::error::$line"; done < <(tail -n 35 /tmp/renderer-build.log)
             false
           fi
+          mkdir --parents dist/BentleyPlayz_Arcade/MarqueeRenderer
+          cp src/MarqueeRenderer/bin/Release/net6.0/BentleyPlayz.Arcade.Marquee.dll dist/BentleyPlayz_Arcade/MarqueeRenderer/
+
       - name: Validate Content Patcher data, art, and renderer
         run: |
           python - <<'PY'
@@ -70,6 +99,7 @@ jobs:
               assert image.size == (240, 16)
           print("PASS: storefront, five marquee frames, building data, and renderer validated.")
           PY
+
       - name: Verify installable folder structure
         run: |
           python - <<'PY'
@@ -85,8 +115,9 @@ jobs:
           assert not nested_zips, f"Nested ZIP files forbidden: {nested_zips}"
           print("PASS: one top-level mod folder, both manifests and all files inside, no nested ZIPs.")
           PY
+
       - name: Upload installable mod folder
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: BentleyPlayz-Arcade-0.3.0
           path: dist/

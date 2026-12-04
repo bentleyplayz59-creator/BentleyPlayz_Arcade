@@ -30,7 +30,7 @@ namespace BentleyPlayz.Arcade.Marquee
             if (Game1.currentLocation is not Farm farm)
                 return;
 
-            int frame = (int)((Game1.ticks / 8) % 5);
+            int frame = (int)(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / 140.0) % 5;
             foreach (Building building in farm.buildings)
             {
                 if (building.buildingType.Value != ArcadeBuildingId)
