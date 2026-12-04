@@ -1,11 +1,9 @@
 {
   "Name": "BentleyPlayz Arcade",
   "Author": "BentleyPlayz",
-  "Version": "0.2.0",
-  "Description": "Adds a Robin-buildable arcade building to the farm.",
+  "Version": "0.3.2",
+  "Description": "A colorful, vanilla-style arcade retexture of the Big Shed with an animated logo marquee.",
   "UniqueID": "BentleyPlayz.Arcade",
-  "ContentPackFor": {
-    "UniqueID": "Pathoschild.ContentPatcher",
-    "MinimumVersion": "2.9.0"
-  }
+  "EntryDll": "BentleyPlayz.Arcade.dll",
+  "MinimumApiVersion": "4.0.0"
 }
