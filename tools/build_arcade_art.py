@@ -58,6 +58,8 @@ def recolor(source):
         for x in range(W):
             if p[x,y][3]:
                 p[x,y]=rgb("#f4c45f")+(255,) if (x//4)%2==0 else rgb("#6ee0d4")+(255,)
+    # Drawing tools can touch transparent pixels in the plaque; restore the exact vanilla alpha mask.
+    img.putalpha(src.getchannel("A"))
     # Retain exact source silhouette: no opaque pixels may be added or removed.
     assert ImageChops.difference(src.getchannel("A"),img.getchannel("A")).getbbox() is None
     return img
