@@ -53,10 +53,10 @@ namespace BentleyPlayz.Arcade
                 JsonObject custom = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
                 JsonObject arcade = JsonSerializer.SerializeToNode(original)!.AsObject();
                 foreach (var property in custom)
-                    arcade[property.Key] = property.Value?.DeepClone();
+                    arcade[property.Key] = JsonNode.Parse(property.Value!.ToJsonString());
 
                 arcade["Texture"] = exteriorAssetName.Name;
-                arcade["SourceRect"] = JsonNode.Parse("""{"X":0,"Y":0,"Width":112,"Height":128}""");
+                arcade["SourceRect"] = JsonNode.Parse("{\"X\":0,\"Y\":0,\"Width\":112,\"Height\":128}");
                 data[BuildingId] = JsonSerializer.Deserialize<BuildingData>(arcade.ToJsonString())!;
                 Monitor.Log($"Registered {BuildingId} with exterior texture '{exteriorAssetName.Name}' (112x128).", LogLevel.Info);
             });
