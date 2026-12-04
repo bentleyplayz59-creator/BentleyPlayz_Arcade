@@ -1,0 +1,79 @@
+name: Build BentleyPlayz Arcade
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate manifest and building data
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+          const content = JSON.parse(fs.readFileSync('content.json', 'utf8'));
+          const assert = (condition, message) => {
+            if (!condition) throw new Error(message);
+          };
+
+          assert(manifest.UniqueID === 'BentleyPlayz.Arcade', 'Unexpected UniqueID');
+          assert(manifest.Version === '0.1.0', 'Unexpected initial version');
+          assert(manifest.ContentPackFor?.UniqueID === 'Pathoschild.ContentPatcher', 'Content Patcher dependency missing');
+          assert(content.Format === '2.9.0', 'Unexpected Content Patcher format');
+
+          const patch = content.Changes.find(change =>
+            change.Action === 'EditData' && change.Target === 'Data/Buildings'
+          );
+          assert(patch, 'Data/Buildings EditData patch missing');
+          const building = patch.Entries?.BentleyPlayz_Arcade;
+          assert(building, 'BentleyPlayz_Arcade entry missing');
+          assert(building.Builder === 'Robin', 'Builder must be Robin');
+          assert(building.BuildCost === 0, 'Gold cost must be zero');
+          assert(building.BuildDays === 1, 'Build duration must be one day');
+          assert(building.Texture === 'Buildings/Big Shed', 'Unexpected vanilla exterior texture');
+          assert(building.IndoorMap === 'Shed2', 'Interior must use Shed2');
+          assert(building.IndoorMapType === 'StardewValley.Shed', 'Unexpected indoor map type');
+          assert(building.Size?.X === 7 && building.Size?.Y === 3, 'Footprint must be 7x3');
+          assert(building.HumanDoor?.X === 3 && building.HumanDoor?.Y === 2, 'Door coordinate must be 3,2');
+
+          const materials = Object.fromEntries(
+            (building.BuildMaterials || []).map(item => [item.ItemId, item.Amount])
+          );
+          assert(materials['(O)388'] === 100, 'Must require 100 Wood');
+          assert(materials['(O)390'] === 20, 'Must require 20 Stone');
+          assert(Object.keys(materials).length === 2, 'Unexpected extra construction materials');
+          console.log('Manifest and Arcade building data validation passed.');
+          NODE
+
+      - name: Prepare clean content pack
+        run: |
+          mkdir -p dist/BentleyPlayz_Arcade
+          cp manifest.json content.json dist/BentleyPlayz_Arcade/
+
+      - name: Create correctly rooted mod ZIP
+        run: |
+          cd dist
+          zip -r ../BentleyPlayz-Arcade-0.1.0.zip BentleyPlayz_Arcade
+          cd ..
+          unzip -l BentleyPlayz-Arcade-0.1.0.zip
+
+      - name: Upload installable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: BentleyPlayz-Arcade-0.1.0
+          path: BentleyPlayz-Arcade-0.1.0.zip
+          if-no-files-found: error
+          retention-days: 30
