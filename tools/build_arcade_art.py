@@ -33,7 +33,7 @@ def recolor(source):
             if a == 0: continue
             lum=luminance((r,g,b))
             # Preserve the door's recognizable woodwork while giving it a rich finish.
-            if 82 <= x <= 68 and y >= 82:
+            if 44 <= x <= 68 and y >= 82:
                 lo,hi=rgb("#432b3c"),rgb("#d49a63")
             elif y < 55:
                 # Deep indigo roof with vivid violet/cyan highlights.
