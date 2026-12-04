@@ -16,3 +16,12 @@
 - Added a SaveLoaded/DayStarted self-check that logs `Self-check OK` or `SELF-CHECK FAILED` with the reason; render and marquee loading are exception-guarded.
 - CI now fails on System.Text.Json, SMAPI-internal asset keys, and Harmony.
 - Old saves: a building placed by a broken version just picks up the fixed data on next load; no migration needed.
+
+
+## 0.3.2 vanilla Big Shed exterior retexture
+- Replaced the hand-drawn storefront generator with a pixel-aware recolor of the repository's actual vanilla `Buildings_Big Shed.png` reference.
+- Preserves the original 112x128 alpha silhouette exactly; the generator checks the source and output alpha masks pixel-for-pixel and reports the count of retextured opaque pixels.
+- Recolors roof, clapboard walls, trim, and door palette into a colorful premium arcade finish while retaining vanilla shed geometry and pixel-art texture.
+- Adds a compact arcade identity in the existing gable plaque and generates five 32x16 animated ARCADE logo frames.
+- Moves the C# marquee overlay to the same plaque coordinates (40,28) and changes frame slicing to 32x16, so the animation sits on the sprite instead of floating over the roof.
+- Updates CI asset-dimension and version checks to 0.3.2. Android runtime placement/sign alignment still requires in-game confirmation.
