@@ -65,6 +65,26 @@ jobs:
           assert entries == [mod], f"dist must contain only the one mod folder: {entries}"
           print("Verified folder layout: dist/BentleyPlayz_Arcade/{manifest.json, content.json, assets/...}")
           PY
+      - name: Enforce exact mod archive layout
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          dist = Path("dist")
+          mod = dist / "BentleyPlayz_Arcade"
+          assert dist.is_dir(), "dist/ is missing"
+          assert mod.is_dir(), "Expected mod folder dist/BentleyPlayz_Arcade/"
+          top_level = sorted(p.name for p in dist.iterdir())
+          assert top_level == ["BentleyPlayz_Arcade"], f"ZIP root must contain only the mod folder; found: {top_level}"
+          for relative in ("manifest.json", "content.json", "assets/ArcadeExterior.png"):
+              target = mod / relative
+              assert target.is_file(), f"Required file must be inside the mod folder: {target}"
+          nested_zips = [p.relative_to(dist).as_posix() for p in mod.rglob("*") if p.is_file() and p.suffix.lower() == ".zip"]
+          assert not nested_zips, f"Nested ZIP files are forbidden: {nested_zips}"
+          loose_files = [p.relative_to(dist).as_posix() for p in dist.rglob("*") if p.is_file() and mod not in p.parents]
+          assert not loose_files, f"Files outside the mod folder are forbidden: {loose_files}"
+          print("PASS: one top-level BentleyPlayz_Arcade folder; required files inside; no nested ZIPs or loose files.")
+          PY
       - name: Upload installable mod folder
         uses: actions/upload-artifact@v4
         with:
