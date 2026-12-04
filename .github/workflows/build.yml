@@ -51,7 +51,7 @@ jobs:
           exit $fail
       - name: Install image build dependency
         run: python -m pip install --disable-pip-version-check Pillow==11.1.0
-      - name: Generate custom arcade exterior and marquee frames
+      - name: Generate vanilla Big Shed recolor and marquee frames
         run: python tools/build_pack.py
       - name: Restore and compile arcade mod
         shell: bash
@@ -80,15 +80,15 @@ jobs:
           from PIL import Image
           root=Path("dist/BentleyPlayz_Arcade")
           manifest=json.loads((root/"manifest.json").read_text())
-          assert manifest["UniqueID"]=="BentleyPlayz.Arcade" and manifest["Version"]=="0.3.1"
+          assert manifest["UniqueID"]=="BentleyPlayz.Arcade" and manifest["Version"]=="0.3.2"
           assert manifest["EntryDll"]=="BentleyPlayz.Arcade.dll" and (root/manifest["EntryDll"]).is_file()
           assert "ContentPackFor" not in manifest
           with Image.open(root/"assets/ArcadeExterior.png") as im: assert im.size==(112,128)
-          with Image.open(root/"assets/ArcadeMarquee.png") as im: assert im.size==(240,16)
+          with Image.open(root/"assets/ArcadeMarquee.png") as im: assert im.size==(160,16)
           src=Path("src/ModEntry.cs").read_text()
           for needle in ('Texture = ExteriorAsset','Size = new Point(7, 3)','HumanDoor = new Point(3, 2)','Builder = "Robin"','BuildDays = 1','BuildCost = 0','IndoorMap = "Shed2"','"(O)388"','"(O)390"'):
               assert needle in src, f"ModEntry.cs missing: {needle}"
-          print("PASS: manifest, storefront art, marquee frames, DLL, and building data in source.")
+          print("PASS: manifest, Big Shed-based exterior art, marquee frames, DLL, and building data in source.")
           PY
       - name: Verify exact installable folder structure
         run: |
@@ -106,7 +106,7 @@ jobs:
       - name: Upload installable mod folder
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: BentleyPlayz-Arcade-0.3.1
+          name: BentleyPlayz-Arcade-0.3.2
           path: dist/
           if-no-files-found: error
           retention-days: 30
