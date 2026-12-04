@@ -31,15 +31,13 @@ jobs:
       - name: Build animated marquee renderer
         shell: bash
         run: |
-          dotnet build src/MarqueeRenderer/MarqueeRenderer.csproj --configuration Release --output dist/BentleyPlayz_Arcade/MarqueeRenderer > /tmp/renderer-build.log 2>&1
+          dotnet build src/MarqueeRenderer/MarqueeRenderer.csproj --configuration Release --verbosity normal --output dist/BentleyPlayz_Arcade/MarqueeRenderer > /tmp/renderer-build.log 2>&1
           build_status=$?
           cat /tmp/renderer-build.log
           if [ "$build_status" -ne 0 ]; then
             while IFS= read -r line; do
-              case "$line" in
-                *error\ CS*|*error\ MSB*|*error\ NU*) echo "::error::$line" ;;
-              esac
-            done < /tmp/renderer-build.log
+              echo "::error::$line"
+            done < <(tail -n 30 /tmp/renderer-build.log)
             false
           fi
       - name: Validate Content Patcher data, art, and renderer
