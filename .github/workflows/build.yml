@@ -40,8 +40,8 @@ jobs:
       - name: Install SMAPI reference assemblies
         continue-on-error: true
         run: |
-          mkdir --parents "$HOME/.steam/steamapps/common"
-          mv __mod_ref_assemblies "$HOME/.steam/steamapps/common/Stardew Valley"
+          mkdir --parents "$HOME/.steam/steam/steamapps/common"
+          mv __mod_ref_assemblies "$HOME/.steam/steam/steamapps/common/Stardew Valley"
 
       - name: Install image build dependency
         run: python -m pip install --disable-pip-version-check Pillow==11.1.0
