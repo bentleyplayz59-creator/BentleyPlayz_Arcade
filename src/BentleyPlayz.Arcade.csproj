@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <AssemblyName>BentleyPlayz.Arcade.Marquee</AssemblyName>
-    <RootNamespace>BentleyPlayz.Arcade.Marquee</RootNamespace>
+    <AssemblyName>BentleyPlayz.Arcade</AssemblyName>
+    <RootNamespace>BentleyPlayz.Arcade</RootNamespace>
     <Version>0.3.0</Version>
     <TargetFramework>net6.0</TargetFramework>
     <LangVersion>10.0</LangVersion>
@@ -10,7 +10,5 @@
     <EnableModDeploy>false</EnableModDeploy>
     <EnableModZip>false</EnableModZip>
   </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.3.2" />
-  </ItemGroup>
+  <ItemGroup><PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.3.2" /></ItemGroup>
 </Project>

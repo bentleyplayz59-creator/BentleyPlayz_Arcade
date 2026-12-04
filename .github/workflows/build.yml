@@ -1,32 +1,26 @@
 name: Build BentleyPlayz Arcade
-
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v7.0.1
-
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-
       - name: Set up .NET 6
         uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: 6.0.x
-
       - name: Fetch SMAPI reference assemblies
         continue-on-error: true
         uses: actions/checkout@v7.0.1
@@ -36,87 +30,67 @@ jobs:
           fetch-tags: false
           fetch-depth: 1
           path: __mod_ref_assemblies
-
       - name: Install SMAPI reference assemblies
         continue-on-error: true
         run: |
           mkdir --parents "$HOME/.steam/steam/steamapps/common"
           mv __mod_ref_assemblies "$HOME/.steam/steam/steamapps/common/Stardew Valley"
-
       - name: Install image build dependency
         run: python -m pip install --disable-pip-version-check Pillow==11.1.0
-
-      - name: Generate custom arcade exterior and five marquee frames
+      - name: Generate custom arcade exterior and marquee frames
         run: python tools/build_pack.py
-
-      - name: Restore and compile the marquee renderer
+      - name: Restore and compile arcade mod
         shell: bash
         run: |
           set +e
-          dotnet restore src/MarqueeRenderer/MarqueeRenderer.csproj > /tmp/renderer-restore.log 2>&1
-          restore_status=$?
-          cat /tmp/renderer-restore.log
-          if [ "$restore_status" -ne 0 ]; then
-            while IFS= read -r line; do echo "::error::$line"; done < <(tail -n 25 /tmp/renderer-restore.log)
+          dotnet restore src/BentleyPlayz.Arcade.csproj > /tmp/restore.log 2>&1
+          status=$?
+          cat /tmp/restore.log
+          if [ "$status" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < <(tail -n 25 /tmp/restore.log)
             false
           fi
-          dotnet build src/MarqueeRenderer/MarqueeRenderer.csproj -c Release --no-restore > /tmp/renderer-build.log 2>&1
-          build_status=$?
-          cat /tmp/renderer-build.log
-          if [ "$build_status" -ne 0 ]; then
-            while IFS= read -r line; do echo "::error::$line"; done < <(tail -n 35 /tmp/renderer-build.log)
+          dotnet build src/BentleyPlayz.Arcade.csproj -c Release --no-restore > /tmp/build.log 2>&1
+          status=$?
+          cat /tmp/build.log
+          if [ "$status" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < <(tail -n 35 /tmp/build.log)
             false
           fi
-          mkdir --parents dist/BentleyPlayz_Arcade/MarqueeRenderer
-          cp src/MarqueeRenderer/bin/Release/net6.0/BentleyPlayz.Arcade.Marquee.dll dist/BentleyPlayz_Arcade/MarqueeRenderer/
-
-      - name: Validate Content Patcher data, art, and renderer
+          cp src/bin/Release/net6.0/BentleyPlayz.Arcade.dll dist/BentleyPlayz_Arcade/
+      - name: Validate building data, art, and DLL
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
           from PIL import Image
-          root = Path("dist/BentleyPlayz_Arcade")
-          manifest = json.loads((root / "manifest.json").read_text())
-          content = json.loads((root / "content.json").read_text())
-          renderer = root / "MarqueeRenderer"
-          renderer_manifest = json.loads((renderer / "manifest.json").read_text())
-          assert manifest["UniqueID"] == "BentleyPlayz.Arcade" and manifest["Version"] == "0.3.0"
-          assert manifest["ContentPackFor"]["UniqueID"] == "Pathoschild.ContentPatcher"
-          assert renderer_manifest["UniqueID"] == "BentleyPlayz.Arcade.Marquee"
-          assert renderer_manifest["EntryDll"] == "BentleyPlayz.Arcade.Marquee.dll"
-          assert (renderer / renderer_manifest["EntryDll"]).is_file(), "Marquee renderer DLL missing"
-          load = next(c for c in content["Changes"] if c["Action"] == "Load")
-          assert load["Target"] == "Mods/{{ModId}}/ArcadeExterior" and load["FromFile"] == "assets/ArcadeExterior.png"
-          building = next(c for c in content["Changes"] if c["Action"] == "EditData")["Entries"]["BentleyPlayz_Arcade"]
-          assert building["Texture"] == "Mods/{{ModId}}/ArcadeExterior"
-          assert building["Builder"] == "Robin" and building["BuildCost"] == 0 and building["BuildDays"] == 1
-          assert building["Size"] == {"X": 7, "Y": 3} and building["HumanDoor"] == {"X": 3, "Y": 2}
-          assert building["IndoorMap"] == "Shed2" and building["IndoorMapType"] == "StardewValley.Shed"
-          assert {m["ItemId"]: m["Amount"] for m in building["BuildMaterials"]} == {"(O)388": 100, "(O)390": 20}
-          with Image.open(root / "assets/ArcadeExterior.png") as image:
-              assert image.size == (112, 128)
-          with Image.open(root / "assets/ArcadeMarquee.png") as image:
-              assert image.size == (240, 16)
-          print("PASS: storefront, five marquee frames, building data, and renderer validated.")
+          root=Path("dist/BentleyPlayz_Arcade")
+          manifest=json.loads((root/"manifest.json").read_text())
+          building=json.loads((root/"assets/ArcadeBuilding.json").read_text())
+          assert manifest["UniqueID"]=="BentleyPlayz.Arcade" and manifest["Version"]=="0.3.0"
+          assert manifest["EntryDll"]=="BentleyPlayz.Arcade.dll" and (root/manifest["EntryDll"]).is_file()
+          assert building["Texture"]=="Mods/BentleyPlayz.Arcade/ArcadeExterior"
+          assert building["Builder"]=="Robin" and building["BuildCost"]==0 and building["BuildDays"]==1
+          assert building["Size"]=={"X":7,"Y":3} and building["HumanDoor"]=={"X":3,"Y":2}
+          assert building["IndoorMap"]=="Shed2" and building["IndoorMapType"]=="StardewValley.Shed"
+          assert {m["ItemId"]:m["Amount"] for m in building["BuildMaterials"]}=={"(O)388":100,"(O)390":20}
+          with Image.open(root/"assets/ArcadeExterior.png") as im: assert im.size==(112,128)
+          with Image.open(root/"assets/ArcadeMarquee.png") as im: assert im.size==(240,16)
+          print("PASS: single SMAPI mod, building data, storefront, five marquee frames, and DLL.")
           PY
-
-      - name: Verify installable folder structure
+      - name: Verify exact installable folder structure
         run: |
           python - <<'PY'
           from pathlib import Path
-          root = Path("dist")
-          mod = root / "BentleyPlayz_Arcade"
-          assert mod.is_dir()
-          for name in ("manifest.json", "content.json", "assets/ArcadeExterior.png", "assets/ArcadeMarquee.png", "MarqueeRenderer/manifest.json", "MarqueeRenderer/BentleyPlayz.Arcade.Marquee.dll"):
-              assert (mod / name).is_file(), f"Missing required file: {name}"
-          entries = sorted(p.name for p in root.iterdir())
-          assert entries == ["BentleyPlayz_Arcade"], f"ZIP root must contain only BentleyPlayz_Arcade: {entries}"
-          nested_zips = [str(p) for p in mod.rglob("*.zip")]
-          assert not nested_zips, f"Nested ZIP files forbidden: {nested_zips}"
-          print("PASS: one top-level mod folder, both manifests and all files inside, no nested ZIPs.")
+          root=Path("dist")
+          mod=root/"BentleyPlayz_Arcade"
+          for name in ("manifest.json","BentleyPlayz.Arcade.dll","assets/ArcadeBuilding.json","assets/ArcadeExterior.png","assets/ArcadeMarquee.png"):
+              assert (mod/name).is_file(), f"Missing: {name}"
+          entries=sorted(p.name for p in root.iterdir())
+          assert entries==["BentleyPlayz_Arcade"], entries
+          assert not [str(p) for p in mod.rglob("*.zip")]
+          print("PASS: one root folder, one manifest, one DLL, all assets inside, no nested ZIPs.")
           PY
-
       - name: Upload installable mod folder
         uses: actions/upload-artifact@v7.0.2
         with:
