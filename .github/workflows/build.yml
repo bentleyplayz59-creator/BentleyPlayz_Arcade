@@ -52,6 +52,7 @@ jobs:
       - name: Restore and compile the marquee renderer
         shell: bash
         run: |
+          set +e
           dotnet restore src/MarqueeRenderer/MarqueeRenderer.csproj > /tmp/renderer-restore.log 2>&1
           restore_status=$?
           cat /tmp/renderer-restore.log
