@@ -65,8 +65,8 @@ namespace BentleyPlayz.Arcade
                         BuildDays = 1,
                         BuildMaterials = new List<BuildingMaterial>
                         {
-                            new BuildingMaterial { Id = "(O)388", ItemId = "(O)388", Amount = 100 },
-                            new BuildingMaterial { Id = "(O)390", ItemId = "(O)390", Amount = 20 }
+                            new BuildingMaterial { ItemId = "(O)388", Amount = 100 },
+                            new BuildingMaterial { ItemId = "(O)390", Amount = 20 }
                         },
                         IndoorMap = "Shed2",
                         IndoorMapType = "StardewValley.Shed",
