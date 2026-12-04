@@ -1,0 +1,28 @@
+{
+  "Format": "2.9.0",
+  "Changes": [
+    {
+      "LogName": "Add BentleyPlayz Arcade to Robin's construction menu",
+      "Action": "EditData",
+      "Target": "Data/Buildings",
+      "Entries": {
+        "BentleyPlayz_Arcade": {
+          "Name": "BentleyPlayz Arcade",
+          "Description": "A place for games, friendly competition, and fun.",
+          "Texture": "Buildings/Big Shed",
+          "Builder": "Robin",
+          "BuildCost": 0,
+          "BuildMaterials": [
+            { "ItemId": "(O)388", "Amount": 100 },
+            { "ItemId": "(O)390", "Amount": 20 }
+          ],
+          "BuildDays": 1,
+          "Size": { "X": 7, "Y": 3 },
+          "HumanDoor": { "X": 3, "Y": 2 },
+          "IndoorMap": "Shed2",
+          "IndoorMapType": "StardewValley.Shed"
+        }
+      }
+    }
+  ]
+}
