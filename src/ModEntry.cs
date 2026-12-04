@@ -47,7 +47,7 @@ namespace BentleyPlayz.Arcade
                 // Use SMAPI's actual key for the file in the assets subfolder.
                 // A manually constructed key can omit the subfolder and leave
                 // the building with an unresolved texture at runtime.
-                arcade["Texture"] = Helper.ModContent.GetActualAssetKey("assets/ArcadeExterior.png");
+                arcade["Texture"] = Helper.ModContent.GetInternalAssetName("assets/ArcadeExterior.png").Name;
 
                 data[BuildingId] = JsonSerializer.Deserialize<BuildingData>(arcade.ToJsonString())!;
             });
