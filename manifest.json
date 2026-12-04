@@ -1,7 +1,7 @@
 {
   "Name": "BentleyPlayz Arcade",
   "Author": "BentleyPlayz",
-  "Version": "0.1.0",
+  "Version": "0.2.0",
   "Description": "Adds a Robin-buildable arcade building to the farm.",
   "UniqueID": "BentleyPlayz.Arcade",
   "ContentPackFor": {
