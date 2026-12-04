@@ -143,7 +143,7 @@ namespace BentleyPlayz.Arcade
                         continue;
                     // Texture is 8 tiles tall and bottom-aligned to the 3-tile footprint.
                     Vector2 topLeft = new(building.tileX.Value * 64f, (building.tileY.Value + 3 - 8) * 64f);
-                    Vector2 world = topLeft + new Vector2(32 * Scale, 32 * Scale);
+                    Vector2 world = topLeft + new Vector2(40 * Scale, 28 * Scale);
                     Vector2 screen = Game1.GlobalToLocal(Game1.viewport, world);
                     Rectangle source = new(frame * 48, 0, 48, 16);
                     e.SpriteBatch.Draw(sign, screen, source, Color.White, 0f, Vector2.Zero, Scale, SpriteEffects.None, 0f);
