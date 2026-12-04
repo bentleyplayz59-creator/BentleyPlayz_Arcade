@@ -35,6 +35,20 @@ jobs:
         run: |
           mkdir --parents "$HOME/.steam/steam/steamapps/common"
           mv __mod_ref_assemblies "$HOME/.steam/steam/steamapps/common/Stardew Valley"
+      - name: Guard against known runtime pitfalls
+        run: |
+          fail=0
+          if grep -RInE 'System\.Text\.Json|JsonSerializer|JsonNode' src --include=*.cs; then
+            echo "::error::BuildingData has public fields; System.Text.Json ignores them and yields an empty building. Assign fields directly."; fail=1
+          fi
+          if grep -RInE 'GetInternalAssetName|"SMAPI/' src --include=*.cs; then
+            echo "::error::Do not use SMAPI-internal asset keys; the game cannot resolve them on Android. Use a Mods/<UniqueID>/... key via AssetRequested."; fail=1
+          fi
+          if grep -RInE 'HarmonyLib|new Harmony' src --include=*.cs; then
+            echo "::error::Harmony is forbidden in this project."; fail=1
+          fi
+          grep -q 'Mods/BentleyPlayz.Arcade/ArcadeExterior' src/ModEntry.cs || { echo "::error::Exterior asset key missing from ModEntry.cs"; fail=1; }
+          exit $fail
       - name: Install image build dependency
         run: python -m pip install --disable-pip-version-check Pillow==11.1.0
       - name: Generate custom arcade exterior and marquee frames
@@ -58,7 +72,7 @@ jobs:
             false
           fi
           cp src/bin/Release/net6.0/BentleyPlayz.Arcade.dll dist/BentleyPlayz_Arcade/
-      - name: Validate building data, art, and DLL
+      - name: Validate manifest, art, and DLL
         run: |
           python - <<'PY'
           import json
@@ -66,17 +80,15 @@ jobs:
           from PIL import Image
           root=Path("dist/BentleyPlayz_Arcade")
           manifest=json.loads((root/"manifest.json").read_text())
-          building=json.loads((root/"assets/ArcadeBuilding.json").read_text())
-          assert manifest["UniqueID"]=="BentleyPlayz.Arcade" and manifest["Version"]=="0.3.0"
+          assert manifest["UniqueID"]=="BentleyPlayz.Arcade" and manifest["Version"]=="0.3.1"
           assert manifest["EntryDll"]=="BentleyPlayz.Arcade.dll" and (root/manifest["EntryDll"]).is_file()
-          assert building["Texture"]=="Mods/BentleyPlayz.Arcade/assets/ArcadeExterior"
-          assert building["Builder"]=="Robin" and building["BuildCost"]==0 and building["BuildDays"]==1
-          assert building["Size"]=={"X":7,"Y":3} and building["HumanDoor"]=={"X":3,"Y":2}
-          assert building["IndoorMap"]=="Shed2" and building["IndoorMapType"]=="StardewValley.Shed"
-          assert {m["ItemId"]:m["Amount"] for m in building["BuildMaterials"]}=={"(O)388":100,"(O)390":20}
+          assert "ContentPackFor" not in manifest
           with Image.open(root/"assets/ArcadeExterior.png") as im: assert im.size==(112,128)
           with Image.open(root/"assets/ArcadeMarquee.png") as im: assert im.size==(240,16)
-          print("PASS: single SMAPI mod, building data, storefront, five marquee frames, and DLL.")
+          src=Path("src/ModEntry.cs").read_text()
+          for needle in ('Texture = ExteriorAsset','Size = new Point(7, 3)','HumanDoor = new Point(3, 2)','Builder = "Robin"','BuildDays = 1','BuildCost = 0','IndoorMap = "Shed2"','"(O)388"','"(O)390"'):
+              assert needle in src, f"ModEntry.cs missing: {needle}"
+          print("PASS: manifest, storefront art, marquee frames, DLL, and building data in source.")
           PY
       - name: Verify exact installable folder structure
         run: |
@@ -84,7 +96,7 @@ jobs:
           from pathlib import Path
           root=Path("dist")
           mod=root/"BentleyPlayz_Arcade"
-          for name in ("manifest.json","BentleyPlayz.Arcade.dll","assets/ArcadeBuilding.json","assets/ArcadeExterior.png","assets/ArcadeMarquee.png"):
+          for name in ("manifest.json","BentleyPlayz.Arcade.dll","assets/ArcadeExterior.png","assets/ArcadeMarquee.png"):
               assert (mod/name).is_file(), f"Missing: {name}"
           entries=sorted(p.name for p in root.iterdir())
           assert entries==["BentleyPlayz_Arcade"], entries
@@ -94,7 +106,7 @@ jobs:
       - name: Upload installable mod folder
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: BentleyPlayz-Arcade-0.3.0
+          name: BentleyPlayz-Arcade-0.3.1
           path: dist/
           if-no-files-found: error
           retention-days: 30
