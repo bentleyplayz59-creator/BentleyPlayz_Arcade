@@ -1,7 +1,7 @@
 # Development notes
 
 ## 0.3.0 exterior redesign
-- Replaced the recolored Big Shed appearance with a purpose-drawn 112x128 storefront façade.
+- Replaced the recolored Big Shed appearance with a purpose-drawn 112x128 storefront faÃ§ade.
 - Added a recessed marquee and generated five 48x16 sign frames with cycling accent-light palettes.
 - Consolidated building registration and marquee animation into one SMAPI mod. AssetRequested adds the building; RenderedWorld draws the current marquee frame. No Harmony patches are used.
 - Kept the installable ZIP to exactly one top-level BentleyPlayz_Arcade folder with one manifest, one DLL, and assets inside.
@@ -25,3 +25,9 @@
 - Adds a compact arcade identity in the existing gable plaque and generates five 32x16 animated ARCADE logo frames.
 - Moves the C# marquee overlay to the same plaque coordinates (40,28) and changes frame slicing to 32x16, so the animation sits on the sprite instead of floating over the roof.
 - Updates CI asset-dimension and version checks to 0.3.2. Android runtime placement/sign alignment still requires in-game confirmation.
+
+## 0.3.3 release metadata and version discipline
+- Bumped this build to 0.3.3 across manifest.json, generated manifest, project assembly version, README, CI validation, and artifact name.
+- CI now checks that the manifest version, generated package version, project version, and artifact name all match.
+- Every distinct build/artifact gets a new version number. Re-running an unchanged commit may reuse its version; any source/build change producing a new artifact increments the patch version at minimum. Never publish different artifacts under the same mod version.
+- This is a version-metadata correction; it does not claim additional gameplay or art changes beyond 0.3.2.

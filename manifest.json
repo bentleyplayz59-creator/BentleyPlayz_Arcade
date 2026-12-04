@@ -1,7 +1,7 @@
 {
   "Name": "BentleyPlayz Arcade",
   "Author": "BentleyPlayz",
-  "Version": "0.3.2",
+  "Version": "0.3.3",
   "Description": "A colorful, vanilla-style arcade retexture of the Big Shed with an animated logo marquee.",
   "UniqueID": "BentleyPlayz.Arcade",
   "EntryDll": "BentleyPlayz.Arcade.dll",

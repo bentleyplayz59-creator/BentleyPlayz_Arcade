@@ -9,7 +9,7 @@ from build_arcade_art import build as build_art
 def main():
     ASSETS.mkdir(parents=True,exist_ok=True)
     build_art(ASSETS)
-    manifest={"Name":"BentleyPlayz Arcade","Author":"BentleyPlayz","Version":"0.3.2","Description":"A custom farm-placeable arcade with a five-frame animated marquee.","UniqueID":"BentleyPlayz.Arcade","EntryDll":"BentleyPlayz.Arcade.dll","MinimumApiVersion":"4.0.0"}
+    manifest={"Name":"BentleyPlayz Arcade","Author":"BentleyPlayz","Version":"0.3.3","Description":"A custom farm-placeable arcade with a five-frame animated marquee.","UniqueID":"BentleyPlayz.Arcade","EntryDll":"BentleyPlayz.Arcade.dll","MinimumApiVersion":"4.0.0"}
     (PACK/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
     from PIL import Image
     with Image.open(ASSETS/"ArcadeExterior.png") as im: assert im.size==(112,128), im.size
