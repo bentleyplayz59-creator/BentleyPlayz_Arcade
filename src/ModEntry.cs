@@ -48,7 +48,7 @@ namespace BentleyPlayz.Arcade
                 JsonObject custom = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
                 JsonObject arcade = JsonSerializer.SerializeToNode(original)!.AsObject();
                 foreach (var property in custom)
-                    arcade[property.Key] = property.Value?.DeepClone();
+                    arcade[property.Key] = property.Value is null ? null : JsonNode.Parse(property.Value.ToJsonString());
                 data[BuildingId] = JsonSerializer.Deserialize<BuildingData>(arcade.ToJsonString())!;
             });
         }
