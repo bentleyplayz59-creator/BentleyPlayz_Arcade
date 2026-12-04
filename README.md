@@ -1,36 +1,17 @@
 # BentleyPlayz Arcade
 
-A Stardew Valley Content Patcher content pack that adds a buildable arcade building to Robin's construction menu.
+A Content Patcher pack adding a farm-placeable arcade to Robin's construction menu.
 
-## First milestone
+- Robin builds it for 100 Wood, 20 Stone, 0g, and one day.
+- Footprint: 7x3; door: (3,2).
+- Interior: vanilla Shed2 map, type StardewValley.Shed.
+- Exterior: ARCADE plaque generated from the supplied vanilla Big Shed texture.
 
-- **Builder:** Robin
-- **Materials:** 100 Wood and 20 Stone
-- **Gold cost:** 0g
-- **Construction time:** 1 day
-- **Footprint:** 7 x 3 tiles
-- **Interior:** vanilla Big Shed interior (Shed2)
-- **Framework:** Content Patcher; no Harmony or custom DLL
+## Reference-driven generator
 
-The first milestone deliberately focuses on getting the building registered and usable in-game. It does not include arcade machines or a custom interior yet.
+`tools/build_pack.py` reads the checked-in More Drinks references:
+- `reference/BentleyPlayz_MoreDrinks/reference-assets/Data_Buildings.json`: vanilla Big Shed schema template.
+- `reference/BentleyPlayz_MoreDrinks/reference-assets/Buildings_Big Shed.png`: source image for the Arcade exterior.
+- `reference/BentleyPlayz_MoreDrinks/reference-assets/Maps_Shed2.tmx`: checked interior-map reference.
 
-## Planned development
-
-After the building has been tested on Android, the project can move on to a custom arcade interior and approximately ten playable machines inspired by Stardew Valley's mini-games.
-
-## Compatibility target
-
-- Stardew Valley 1.6.15.3
-- SMAPI 4.3.2.5
-- Content Patcher 2.9.1
-
-These are development targets, not a claim that runtime testing has already passed.
-
-## Reference checkout
-
-The local development workspace keeps the More Drinks repository under `reference/BentleyPlayz_MoreDrinks/` for implementation and workflow reference. That checkout is not part of the mod and must never be copied into the release package.
-
-
-## Development reference
-
-The `reference/BentleyPlayz_MoreDrinks` directory contains the original More Drinks repository and assets for development reference only. These files must not be included in the released Arcade mod package.
+The reference checkout is development-only and is never packaged. The build produces a clean Content Patcher folder containing manifest.json, content.json, and assets/ArcadeExterior.png. CI verifies the data, asset linkage, and ZIP root layout. Android runtime testing remains necessary.
