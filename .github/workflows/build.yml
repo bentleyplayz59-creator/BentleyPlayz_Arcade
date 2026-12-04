@@ -51,28 +51,26 @@ jobs:
           assert(fs.existsSync('dist/BentleyPlayz_Arcade/assets/ArcadeExterior.png'), 'Generated exterior image missing');
           console.log('Generated Arcade pack validation passed.');
           NODE
-      - name: Create correctly rooted mod ZIP
+      - name: Verify installable folder structure
         run: |
-          cd dist
-          zip -r ../BentleyPlayz-Arcade-0.2.0.zip BentleyPlayz_Arcade
-          cd ..
           python - <<'PY'
-          from pathlib import PurePosixPath
-          from zipfile import ZipFile
-          with ZipFile("BentleyPlayz-Arcade-0.2.0.zip") as archive:
-              files = [name for name in archive.namelist() if not name.endswith("/")]
-              assert files and all(PurePosixPath(name).parts[0] == "BentleyPlayz_Arcade" for name in files), "Unexpected ZIP root"
-              assert "BentleyPlayz_Arcade/manifest.json" in files
-              assert "BentleyPlayz_Arcade/content.json" in files
-              assert "BentleyPlayz_Arcade/assets/ArcadeExterior.png" in files
-              assert not any("reference/" in name or "/.git/" in name for name in files), "Development files leaked into release"
-              print("Verified ZIP entries:")
-              print("\n".join(files))
+          from pathlib import Path
+          root = Path("dist")
+          mod = root / "BentleyPlayz_Arcade"
+          assert mod.is_dir(), "Expected dist/BentleyPlayz_Arcade folder"
+          assert (mod / "manifest.json").is_file(), "manifest.json must be inside the mod folder"
+          assert (mod / "content.json").is_file(), "content.json must be inside the mod folder"
+          assert (mod / "assets/ArcadeExterior.png").is_file(), "Arcade exterior must be inside the mod folder"
+          entries = [p for p in root.iterdir()]
+          assert entries == [mod], f"dist must contain only the one mod folder: {entries}"
+          print("Verified folder layout: dist/BentleyPlayz_Arcade/{manifest.json, content.json, assets/...}")
           PY
-      - name: Upload installable ZIP
+      - name: Upload installable mod folder
         uses: actions/upload-artifact@v4
         with:
           name: BentleyPlayz-Arcade-0.2.0
-          path: BentleyPlayz-Arcade-0.2.0.zip
+          # Upload the parent directory so the artifact ZIP retains BentleyPlayz_Arcade/ as its root.
+          # upload-artifact creates the one downloadable ZIP; do not create a ZIP before this step.
+          path: dist/
           if-no-files-found: error
           retention-days: 30
