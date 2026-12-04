@@ -1,17 +1,22 @@
 # BentleyPlayz Arcade
 
-A Content Patcher pack adding a farm-placeable arcade to Robin's construction menu.
+A farm-placeable arcade building for Stardew Valley 1.6.
 
-- Robin builds it for 100 Wood, 20 Stone, 0g, and one day.
-- Footprint: 7x3; door: (3,2).
-- Interior: vanilla Shed2 map, type StardewValley.Shed.
-- Exterior: ARCADE plaque generated from the supplied vanilla Big Shed texture.
+## Exterior
+The building now has a purpose-drawn storefront façade rather than the supplied Big Shed appearance: flat parapet roof, brick fascia, cream masonry, display windows, double glass doors, and a recessed arcade marquee. The marquee is a five-frame 48x16 pixel-art strip. A small SMAPI renderer draws the frames in sequence over the sign; it does not use Harmony.
 
-## Reference-driven generator
+## Building
+- Built by Robin.
+- 100 Wood and 20 Stone.
+- One construction day, no gold cost.
+- 7x3 construction footprint, door at (3,2).
+- Uses the game's built-in Shed2 interior map.
 
-`tools/build_pack.py` reads the checked-in More Drinks references:
-- `reference/BentleyPlayz_MoreDrinks/reference-assets/Data_Buildings.json`: vanilla Big Shed schema template.
-- `reference/BentleyPlayz_MoreDrinks/reference-assets/Buildings_Big Shed.png`: source image for the Arcade exterior.
-- `reference/BentleyPlayz_MoreDrinks/reference-assets/Maps_Shed2.tmx`: checked interior-map reference.
+## Requirements
+- Stardew Valley 1.6.
+- SMAPI 4.0.0 or later.
+- Content Patcher 2.9.0 or later.
 
-The reference checkout is development-only and is never packaged. The build produces a clean Content Patcher folder containing manifest.json, content.json, and assets/ArcadeExterior.png. CI verifies the data, asset linkage, and ZIP root layout. Android runtime testing remains necessary.
+The ZIP contains one top-level `BentleyPlayz_Arcade` folder. It includes the Content Patcher pack and the nested marquee-renderer SMAPI mod. Extract that one folder into Mods.
+
+CI validates data, image dimensions, renderer output, and archive layout. In-game Android testing is still required to confirm building placement and marquee alignment.

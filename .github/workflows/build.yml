@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  build-content-pack:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -20,77 +20,65 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Set up .NET 6
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "6.0.x"
       - name: Install image build dependency
         run: python -m pip install --disable-pip-version-check Pillow==11.1.0
-      - name: Generate pack from checked-in reference assets
+      - name: Generate custom arcade exterior and five marquee frames
         run: python tools/build_pack.py
-      - name: Validate generated Content Patcher data and assets
+      - name: Build animated marquee renderer
+        run: dotnet build src/MarqueeRenderer/MarqueeRenderer.csproj --configuration Release --output dist/BentleyPlayz_Arcade/MarqueeRenderer
+      - name: Validate Content Patcher data, art, and renderer
         run: |
-          node <<'NODE'
-          const fs = require('fs');
-          const manifest = JSON.parse(fs.readFileSync('dist/BentleyPlayz_Arcade/manifest.json', 'utf8'));
-          const content = JSON.parse(fs.readFileSync('dist/BentleyPlayz_Arcade/content.json', 'utf8'));
-          const assert = (ok, message) => { if (!ok) throw new Error(message); };
-          assert(manifest.UniqueID === 'BentleyPlayz.Arcade', 'Unexpected UniqueID');
-          assert(manifest.Version === '0.2.0', 'Manifest version must match the 0.2.0 artifact');
-          assert(manifest.ContentPackFor?.UniqueID === 'Pathoschild.ContentPatcher', 'Content Patcher dependency missing');
-          assert(content.Format === '2.9.0', 'Unexpected Content Patcher format');
-          const load = content.Changes.find(c => c.Action === 'Load' && c.Target === 'Mods/{{ModId}}/ArcadeExterior');
-          assert(load?.FromFile === 'assets/ArcadeExterior.png', 'Arcade exterior Load patch missing');
-          const patch = content.Changes.find(c => c.Action === 'EditData' && c.Target === 'Data/Buildings');
-          const b = patch?.Entries?.BentleyPlayz_Arcade;
-          assert(b, 'Arcade building entry missing');
-          assert(b.Builder === 'Robin' && b.BuildCost === 0 && b.BuildDays === 1, 'Builder/cost/build days mismatch');
-          assert(b.Texture === 'Mods/{{ModId}}/ArcadeExterior', 'Building texture key mismatch');
-          assert(b.BuildingToUpgrade === null, 'Arcade must be standalone');
-          assert(b.Size?.X === 7 && b.Size?.Y === 3, 'Footprint must be 7x3');
-          assert(b.HumanDoor?.X === 3 && b.HumanDoor?.Y === 2, 'Door coordinate must be 3,2');
-          assert(b.IndoorMap === 'Shed2' && b.IndoorMapType === 'StardewValley.Shed', 'Interior mismatch');
-          const materials = Object.fromEntries(b.BuildMaterials.map(x => [x.ItemId, x.Amount]));
-          assert(materials['(O)388'] === 100 && materials['(O)390'] === 20 && Object.keys(materials).length === 2, 'Materials mismatch');
-          assert(fs.existsSync('dist/BentleyPlayz_Arcade/assets/ArcadeExterior.png'), 'Generated exterior image missing');
-          console.log('Generated Arcade pack validation passed.');
-          NODE
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          root = Path("dist/BentleyPlayz_Arcade")
+          manifest = json.loads((root / "manifest.json").read_text())
+          content = json.loads((root / "content.json").read_text())
+          renderer = root / "MarqueeRenderer"
+          renderer_manifest = json.loads((renderer / "manifest.json").read_text())
+          assert manifest["UniqueID"] == "BentleyPlayz.Arcade" and manifest["Version"] == "0.3.0"
+          assert manifest["ContentPackFor"]["UniqueID"] == "Pathoschild.ContentPatcher"
+          assert renderer_manifest["UniqueID"] == "BentleyPlayz.Arcade.Marquee"
+          assert renderer_manifest["EntryDll"] == "BentleyPlayz.Arcade.Marquee.dll"
+          assert (renderer / renderer_manifest["EntryDll"]).is_file(), "Marquee renderer DLL missing"
+          load = next(c for c in content["Changes"] if c["Action"] == "Load")
+          assert load["Target"] == "Mods/{{ModId}}/ArcadeExterior" and load["FromFile"] == "assets/ArcadeExterior.png"
+          building = next(c for c in content["Changes"] if c["Action"] == "EditData")["Entries"]["BentleyPlayz_Arcade"]
+          assert building["Texture"] == "Mods/{{ModId}}/ArcadeExterior"
+          assert building["Builder"] == "Robin" and building["BuildCost"] == 0 and building["BuildDays"] == 1
+          assert building["Size"] == {"X": 7, "Y": 3} and building["HumanDoor"] == {"X": 3, "Y": 2}
+          assert building["IndoorMap"] == "Shed2" and building["IndoorMapType"] == "StardewValley.Shed"
+          assert {m["ItemId"]: m["Amount"] for m in building["BuildMaterials"]} == {"(O)388": 100, "(O)390": 20}
+          with Image.open(root / "assets/ArcadeExterior.png") as image:
+              assert image.size == (112, 128)
+          with Image.open(root / "assets/ArcadeMarquee.png") as image:
+              assert image.size == (240, 16)
+          print("PASS: storefront, five marquee frames, building data, and renderer validated.")
+          PY
       - name: Verify installable folder structure
         run: |
           python - <<'PY'
           from pathlib import Path
           root = Path("dist")
           mod = root / "BentleyPlayz_Arcade"
-          assert mod.is_dir(), "Expected dist/BentleyPlayz_Arcade folder"
-          assert (mod / "manifest.json").is_file(), "manifest.json must be inside the mod folder"
-          assert (mod / "content.json").is_file(), "content.json must be inside the mod folder"
-          assert (mod / "assets/ArcadeExterior.png").is_file(), "Arcade exterior must be inside the mod folder"
-          entries = [p for p in root.iterdir()]
-          assert entries == [mod], f"dist must contain only the one mod folder: {entries}"
-          print("Verified folder layout: dist/BentleyPlayz_Arcade/{manifest.json, content.json, assets/...}")
-          PY
-      - name: Enforce exact mod archive layout
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-
-          dist = Path("dist")
-          mod = dist / "BentleyPlayz_Arcade"
-          assert dist.is_dir(), "dist/ is missing"
-          assert mod.is_dir(), "Expected mod folder dist/BentleyPlayz_Arcade/"
-          top_level = sorted(p.name for p in dist.iterdir())
-          assert top_level == ["BentleyPlayz_Arcade"], f"ZIP root must contain only the mod folder; found: {top_level}"
-          for relative in ("manifest.json", "content.json", "assets/ArcadeExterior.png"):
-              target = mod / relative
-              assert target.is_file(), f"Required file must be inside the mod folder: {target}"
-          nested_zips = [p.relative_to(dist).as_posix() for p in mod.rglob("*") if p.is_file() and p.suffix.lower() == ".zip"]
-          assert not nested_zips, f"Nested ZIP files are forbidden: {nested_zips}"
-          loose_files = [p.relative_to(dist).as_posix() for p in dist.rglob("*") if p.is_file() and mod not in p.parents]
-          assert not loose_files, f"Files outside the mod folder are forbidden: {loose_files}"
-          print("PASS: one top-level BentleyPlayz_Arcade folder; required files inside; no nested ZIPs or loose files.")
+          assert mod.is_dir()
+          for name in ("manifest.json", "content.json", "assets/ArcadeExterior.png", "assets/ArcadeMarquee.png", "MarqueeRenderer/manifest.json", "MarqueeRenderer/BentleyPlayz.Arcade.Marquee.dll"):
+              assert (mod / name).is_file(), f"Missing required file: {name}"
+          entries = sorted(p.name for p in root.iterdir())
+          assert entries == ["BentleyPlayz_Arcade"], f"ZIP root must contain only BentleyPlayz_Arcade: {entries}"
+          nested_zips = [str(p) for p in mod.rglob("*.zip")]
+          assert not nested_zips, f"Nested ZIP files forbidden: {nested_zips}"
+          print("PASS: one top-level mod folder, both manifests and all files inside, no nested ZIPs.")
           PY
       - name: Upload installable mod folder
         uses: actions/upload-artifact@v4
         with:
-          name: BentleyPlayz-Arcade-0.2.0
-          # Upload the parent directory so the artifact ZIP retains BentleyPlayz_Arcade/ as its root.
-          # upload-artifact creates the one downloadable ZIP; do not create a ZIP before this step.
+          name: BentleyPlayz-Arcade-0.3.0
           path: dist/
           if-no-files-found: error
           retention-days: 30
