@@ -29,7 +29,19 @@ jobs:
       - name: Generate custom arcade exterior and five marquee frames
         run: python tools/build_pack.py
       - name: Build animated marquee renderer
-        run: dotnet build src/MarqueeRenderer/MarqueeRenderer.csproj --configuration Release --output dist/BentleyPlayz_Arcade/MarqueeRenderer
+        shell: bash
+        run: |
+          dotnet build src/MarqueeRenderer/MarqueeRenderer.csproj --configuration Release --output dist/BentleyPlayz_Arcade/MarqueeRenderer > /tmp/renderer-build.log 2>&1
+          build_status=$?
+          cat /tmp/renderer-build.log
+          if [ "$build_status" -ne 0 ]; then
+            while IFS= read -r line; do
+              case "$line" in
+                *error\ CS*|*error\ MSB*|*error\ NU*) echo "::error::$line" ;;
+              esac
+            done < /tmp/renderer-build.log
+            false
+          fi
       - name: Validate Content Patcher data, art, and renderer
         run: |
           python - <<'PY'
