@@ -32,6 +32,7 @@ jobs:
           const content = JSON.parse(fs.readFileSync('dist/BentleyPlayz_Arcade/content.json', 'utf8'));
           const assert = (ok, message) => { if (!ok) throw new Error(message); };
           assert(manifest.UniqueID === 'BentleyPlayz.Arcade', 'Unexpected UniqueID');
+          assert(manifest.Version === '0.2.0', 'Manifest version must match the 0.2.0 artifact');
           assert(manifest.ContentPackFor?.UniqueID === 'Pathoschild.ContentPatcher', 'Content Patcher dependency missing');
           assert(content.Format === '2.9.0', 'Unexpected Content Patcher format');
           const load = content.Changes.find(c => c.Action === 'Load' && c.Target === 'Mods/{{ModId}}/ArcadeExterior');
