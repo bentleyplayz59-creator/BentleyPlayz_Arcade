@@ -1,6 +1,6 @@
 # BentleyPlayz Arcade
 
-**Current release: 0.3.4**
+**Current release: 0.3.5**
 
 A farm-placeable arcade building for Stardew Valley 1.6.
 

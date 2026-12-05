@@ -33,9 +33,16 @@
 - This is a version-metadata correction; it does not claim additional gameplay or art changes beyond 0.3.2.
 
 
-## 0.3.4 exterior palette and marquee correction
+## 0.3.5 exterior palette and marquee correction
 - Reworked the vanilla Big Shed recolor using material-region tonal mapping that preserves source luminance and pixel shading: muted slate-teal roof, restrained warm brick fascia, warm limestone walls, and dark wood door.
 - Removed saturated violet/blue wall treatment and artificial horizontal neon bands that overwhelmed the original architecture.
 - Corrected marquee source rectangle from 48x16 to the generated frame size of 32x16; each frame now advances by exactly 32 pixels, preventing adjacent-frame bleed/duplicate lettering.
 - Slowed marquee animation from 140 ms to 700 ms per frame (3.5-second full cycle).
-- Incremented all release metadata to 0.3.4. Android in-game appearance still requires a fresh runtime check.
+- Incremented all release metadata to 0.3.5. Android in-game appearance still requires a fresh runtime check.
+
+
+## 0.3.5 build correction
+- Fixed Pillow RGBA assignment in the exterior generator: tonal mapping already returns an RGBA tuple, so the generator no longer appends a fifth channel. This caused the 0.3.4 image-generation step to fail before compilation.
+- Fixed the C# marquee source rectangle to 32x16 and frame stride to 32 pixels, matching the generated 160x16 five-frame sheet. This prevents adjacent-frame sampling and overlapping lettering.
+- Kept the 700 ms frame interval (3.5-second five-frame cycle).
+- Bumped all release metadata to 0.3.5. Build and Android runtime verification are still required.

@@ -54,7 +54,7 @@ def recolor(source):
                 palette=("#382b29","#65483a","#9a7654")
             else:
                 palette=("#74604b","#b49a73","#e0cda5")
-            px[x,y]=tone(palette,lum)+(255,)
+            px[x,y]=tone(palette,lum)
 
     # No added neon stripes or hand-painted blocks: keep the vanilla facade's
     # original detail and silhouette intact.

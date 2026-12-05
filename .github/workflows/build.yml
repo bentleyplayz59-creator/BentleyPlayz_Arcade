@@ -80,9 +80,9 @@ jobs:
           from PIL import Image
           root=Path("dist/BentleyPlayz_Arcade")
           manifest=json.loads((root/"manifest.json").read_text())
-          assert manifest["UniqueID"]=="BentleyPlayz.Arcade" and manifest["Version"]=="0.3.4"
-          assert "<Version>0.3.4</Version>" in Path("src/BentleyPlayz.Arcade.csproj").read_text()
-          assert '"Version":"0.3.4"' in Path("tools/build_pack.py").read_text()
+          assert manifest["UniqueID"]=="BentleyPlayz.Arcade" and manifest["Version"]=="0.3.5"
+          assert "<Version>0.3.5</Version>" in Path("src/BentleyPlayz.Arcade.csproj").read_text()
+          assert '"Version":"0.3.5"' in Path("tools/build_pack.py").read_text()
           assert manifest["EntryDll"]=="BentleyPlayz.Arcade.dll" and (root/manifest["EntryDll"]).is_file()
           assert "ContentPackFor" not in manifest
           with Image.open(root/"assets/ArcadeExterior.png") as im: assert im.size==(112,128)
@@ -108,7 +108,7 @@ jobs:
       - name: Upload installable mod folder
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: BentleyPlayz-Arcade-0.3.4
+          name: BentleyPlayz-Arcade-0.3.5
           path: dist/
           if-no-files-found: error
           retention-days: 30
