@@ -3,7 +3,7 @@
 
 The 112x128 Big Shed sprite supplies the game-compatible silhouette and architecture.
 The facade is rebuilt with arcade windows, cabinets, striped canopy, wood trim, warm
-lights, and a vanilla Saloon sign panel repainted as ARCADE.
+lights, and a wide 48x22 marquee-style ARCADE sign (5x7 lettering, bulb rows).
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -134,36 +134,76 @@ def lights(d, y_base=73, x0=5, x1=107):
         d.point((x, y + 1), fill=cols[i % len(cols)])
         d.point((x, y + 2), fill=cols[i % len(cols)])
 
+# --- ARCADE SIGN (redone 0.3.7) -------------------------------------------------------
+# Wide marquee sign, 48x22 px, baked into the exterior at (SIGN_X, SIGN_Y). Real 5x7 lettering
+# (the old 3x5 letters touched the frame and were unreadable in-game). The same geometry is
+# reused by the flashing overlay frames (build_sign_frames) so they line up pixel-for-pixel:
+#   row 0      outline        row 1      gold frame      rows 2-3  bulb row (y=3)
+#   rows 7-13  letters        row 18     bulb row        rows 20-21 frame/outline
+SIGN_X, SIGN_Y, SIGN_W, SIGN_H = 32, 46, 48, 22
+LETTER_X, LETTER_Y = 6, 7          # 6 letters * 5px + 5 gaps = 35px wide, centred in 48
 GLYPHS = {
-    "A": ("010","101","111","101","101"),
-    "R": ("110","101","110","101","101"),
-    "C": ("011","100","100","100","011"),
-    "D": ("110","101","101","101","110"),
-    "E": ("111","100","110","100","111"),
+    "A": ("01110", "10001", "10001", "11111", "10001", "10001", "10001"),
+    "R": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
+    "C": ("01111", "10000", "10000", "10000", "10000", "10000", "01111"),
+    "D": ("11110", "10001", "10001", "10001", "10001", "10001", "11110"),
+    "E": ("11111", "10000", "10000", "11110", "10000", "10000", "11111"),
 }
+BULB_XS = list(range(4, SIGN_W - 3, 4))      # 11 bulbs per row, top row y=3, bottom row y=18
+BULB_YS = (3, 18)
 
-def arcade_sign(town):
-    # Reuse the real Stardew Saloon hanging-sign panel; recolor its frame and face.
-    panel = town.convert("RGBA").crop(SIGN_CROP).crop(PANEL).convert("RGBA")
-    px = panel.load()
-    for y in range(32):
-        for x in range(32):
-            if x < 3 or x >= 29 or y < 3 or y >= 29:
-                px[x, y] = ramp(px[x, y], "#28203f", "#d6b16a", 0.08, 0.78)
-    d = ImageDraw.Draw(panel)
-    d.rectangle((3, 3, 28, 28), fill=hx("#30264f"))
-    d.rectangle((4, 4, 27, 27), outline=hx("#9273b7"))
-    d.rectangle((5, 5, 26, 26), outline=hx("#e5c47b"))
-    d.rectangle((13, 8, 18, 12), fill=hx("#171326"), outline=GOLD)
-    d.line((15, 12, 14, 16), fill=hx("#fff0cb"))
-    d.point((13, 16), fill=TEAL)
-    d.point((15, 16), fill=hx("#ff9eae"))
+
+def letter_pixels():
     for i, ch in enumerate("ARCADE"):
         for yy, row in enumerate(GLYPHS[ch]):
             for xx, bit in enumerate(row):
                 if bit == "1":
-                    d.point((5 + i * 4 + xx, 20 + yy), fill=hx("#fff0cb"))
-    return panel
+                    yield (LETTER_X + i * 6 + xx, LETTER_Y + yy)
+
+
+def draw_sign_base(img):
+    """Static sign painted into the exterior (also what you see if the overlay is absent)."""
+    sign = Image.new("RGBA", (SIGN_W, SIGN_H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(sign)
+    d.rectangle((0, 0, SIGN_W - 1, SIGN_H - 1), fill=NAVY)                       # outline
+    d.rectangle((1, 1, SIGN_W - 2, SIGN_H - 2), fill=GOLD_D)                     # frame shadow
+    d.rectangle((1, 1, SIGN_W - 3, SIGN_H - 3), outline=GOLD)                    # frame light
+    d.rectangle((2, 2, SIGN_W - 3, SIGN_H - 3), fill=hx("#1b1533"))              # dark face
+    d.rectangle((3, 5, SIGN_W - 4, SIGN_H - 6), fill=hx("#2a2050"))              # letter band
+    for y in BULB_YS:
+        for x in BULB_XS:
+            d.point((x, y), fill=hx("#ffe9a6"))
+    for x, y in letter_pixels():                                                 # letter shadow
+        d.point((x + 1, y + 1), fill=hx("#7a2f7a"))
+    for x, y in letter_pixels():                                                 # letters
+        d.point((x, y), fill=hx("#fff0cb"))
+    img.alpha_composite(sign, (SIGN_X, SIGN_Y))
+
+
+FRAME_PALETTES = [  # (bulb A, bulb B, letter) per animation frame
+    (hx("#ff4fa8"), hx("#ffe14a"), hx("#7ff3ff")),
+    (hx("#ffe14a"), hx("#4fe0c8"), hx("#ff9ed0")),
+    (hx("#4fe0c8"), hx("#b58cff"), hx("#ffe14a")),
+    (hx("#b58cff"), hx("#ff4fa8"), hx("#9dffb0")),
+    (hx("#ffffff"), hx("#ffe14a"), hx("#ff7a7a")),
+]
+
+
+def build_sign_frames():
+    """5 transparent 48x22 frames: only bulbs + letters, drawn over the baked sign by ModEntry."""
+    sheet = Image.new("RGBA", (SIGN_W * len(FRAME_PALETTES), SIGN_H), (0, 0, 0, 0))
+    for f, (ca, cb, cl) in enumerate(FRAME_PALETTES):
+        fr = Image.new("RGBA", (SIGN_W, SIGN_H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(fr)
+        for row, y in enumerate(BULB_YS):
+            for i, x in enumerate(BULB_XS):
+                lit = (i + f + row) % 2 == 0
+                d.point((x, y), fill=ca if lit else cb)
+        for x, y in letter_pixels():
+            d.point((x, y), fill=cl)
+        sheet.paste(fr, (f * SIGN_W, 0))
+    return sheet
+
 
 def build():
     img = Image.open(SHED).convert("RGBA")
@@ -185,10 +225,8 @@ def build():
     d.line((52, 92, 60, 92), fill=TEAL)
     d.point((60, 113), fill=GOLD)
     d.rectangle((47, 124, 65, 125), fill=GOLD_D)
-    panel = arcade_sign(Image.open(TOWN))
-    img.alpha_composite(panel, (40, 39))
+    draw_sign_base(img)
     lights(ImageDraw.Draw(img))
-    ImageDraw.Draw(img).rectangle((39, 38, 72, 72), outline=NAVY)
     assert img.size == (W, H)
     return img
 
