@@ -35,11 +35,15 @@ def build(output_dir):
     assert set(("Back", "Buildings")).issubset(layers)
     back, buildings = layers["Back"], layers["Buildings"]
     for x in range(1, 18):
-        # Replace only the two upper wall rows. Keep the original Shed2 Back
-        # layer from row 3 downward so the entire walkable floor stays vanilla.
+        # Original arcade wall art replaces only the two upper wall rows.
         for y in (1, 2):
             back[y * MAP_WIDTH + x].set("gid", str(art_gid(x, y)))
-        # Preserve the custom lower wall/baseboard trim on the Buildings layer.
+        # Original arcade floor tiles replace the walkable floor. The last
+        # map row reuses the final art row because the map is one row taller.
+        for y in range(3, 17):
+            tile_row = min(y + 1, 16)
+            back[y * MAP_WIDTH + x].set("gid", str(art_gid(x, tile_row)))
+        # Keep the custom lower wall/baseboard trim above the floor.
         buildings[3 * MAP_WIDTH + x].set("gid", str(art_gid(x, 3)))
 
     tileset = next(t for t in root.findall("tileset") if t.get("name") == "walls_and_floors")
@@ -82,7 +86,7 @@ def validate(map_path, sheet_path):
         assert art.size == (ART_WIDTH, ART_HEIGHT), art.size
         assert art.getchannel("A").getextrema() == (255, 255)
         assert art.crop((0, 0, ART_WIDTH, 48)).getbbox() is not None
-        assert art.crop((0, 48, ART_WIDTH, ART_HEIGHT)).getchannel("A").getextrema() == (0, 0)
+        assert art.crop((0, 48, ART_WIDTH, ART_HEIGHT)).getchannel("A").getextrema() == (255, 255)
 
     old_layers = {l.get("name"): [int(t.get("gid", 0)) for t in l.find("data")] for l in source.findall("layer")}
     new_layers = {l.get("name"): [int(t.get("gid", 0)) for t in l.find("data")] for l in root.findall("layer")}
@@ -92,12 +96,18 @@ def validate(map_path, sheet_path):
         for index, (old_gid, new_gid) in enumerate(zip(before, after)):
             x, y = index % MAP_WIDTH, index // MAP_WIDTH
             allowed = 1 <= x <= 17 and (
-                (name == "Back" and 1 <= y <= 2) or (name == "Buildings" and y == 3)
+                (name == "Back" and 1 <= y <= 16) or (name == "Buildings" and y == 3)
             )
             if old_gid != new_gid:
                 assert allowed and FIRST_GID <= new_gid < FIRST_GID + SHEET_TILE_COUNT, (
                     f"Unexpected map edit at {name} ({x},{y}): {old_gid} -> {new_gid}"
                 )
+    for y in range(3, 17):
+        tile_row = min(y + 1, 16)
+        for x in range(1, 18):
+            expected = art_gid(x, tile_row)
+            actual = new_layers["Back"][y * MAP_WIDTH + x]
+            assert actual == expected, f"Arcade floor tile missing at ({x},{y})"
     names = {p.get("name") for p in root.iter("property")}
     assert not names.intersection({"WallIDs", "WallID"})
     assert {"FloorIDs", "FloorID"}.issubset(names), "Vanilla floor repaint metadata was not preserved"

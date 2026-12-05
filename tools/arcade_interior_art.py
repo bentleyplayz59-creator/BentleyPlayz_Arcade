@@ -115,38 +115,24 @@ def wall_art(d):
 
 
 def floor_art(d):
-    # Large 16px checker tiles with hand-drawn highlights and deep grout.
+    # Original arcade checker tile floor, drawn with the restrained 16px
+    # tile scale, grout, bevels, and limited palette used by vanilla interiors.
     rect(d, (0, 48, W - 1, H - 1), GROUT)
-    for ty, y in enumerate(range(48, H, 16)):
-        for tx, x in enumerate(range(0, W, 16)):
+    for ty in range(13):
+        for tx in range(17):
+            x, y = tx * 16, 48 + ty * 16
             base = FLOOR_A if (tx + ty) % 2 == 0 else FLOOR_B
             rect(d, (x + 1, y + 1, x + 14, y + 14), base)
-            rect(d, (x + 2, y + 2, x + 13, y + 2), "#51436b")
-            rect(d, (x + 2, y + 13, x + 13, y + 13), FLOOR_C)
-            d.point((x + 3, y + 4), fill=CYAN_D if (tx + ty) % 3 else MAGENTA)
-            d.point((x + 12, y + 11), fill=PURPLE_L)
-
-    # A broad central neon lane leads from the entrance toward the back wall.
-    rect(d, (120, 64, 151, 239), "#211d39")
-    rect(d, (121, 64, 122, 239), CYAN_D)
-    rect(d, (149, 64, 150, 239), MAGENTA)
-    for y in range(72, 232, 24):
-        rect(d, (132, y, 139, y + 7), "#4c3b68")
-        d.point((135, y + 2), fill=GOLD)
-        d.point((136, y + 5), fill=CYAN)
-
-    # Perimeter trim and short neon dashes, leaving the doorway center unobstructed.
-    rect(d, (0, 48, 3, 239), INK)
-    rect(d, (268, 48, 271, 239), INK)
-    rect(d, (4, 52, 5, 235), PURPLE_L)
-    rect(d, (266, 52, 267, 235), PURPLE_L)
-    for y in range(64, 224, 32):
-        rect(d, (8, y, 11, y + 2), MAGENTA)
-        rect(d, (260, y + 8, 263, y + 10), CYAN)
-    rect(d, (0, 240, 111, 242), INK)
-    rect(d, (160, 240, 271, 242), INK)
-    rect(d, (0, 243, 111, 243), GOLD)
-    rect(d, (160, 243, 271, 243), CYAN_D)
+            rect(d, (x + 1, y + 1, x + 14, y + 1), "#51436b")
+            rect(d, (x + 1, y + 1, x + 1, y + 14), "#44385d")
+            rect(d, (x + 1, y + 14, x + 14, y + 14), GROUT)
+            rect(d, (x + 14, y + 1, x + 14, y + 14), GROUT)
+            if (tx % 4 == 1 and ty % 3 == 1):
+                rect(d, (x + 6, y + 6, x + 8, y + 8), CYAN_D)
+                d.point((x + 9, y + 8), fill=CYAN)
+            elif (tx % 4 == 3 and ty % 3 == 2):
+                rect(d, (x + 7, y + 7, x + 9, y + 9), "#74416f")
+                d.point((x + 10, y + 8), fill=MAGENTA)
 
 
 def build():
@@ -155,9 +141,10 @@ def build():
     image = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     wall_art(draw)
+    floor_art(draw)
     assert image.size == (272, 256)
     assert image.crop((0, 0, W, 48)).getchannel("A").getextrema() == (255, 255)
-    assert image.crop((0, 48, W, H)).getchannel("A").getextrema() == (0, 0)
+    assert image.crop((0, 48, W, H)).getchannel("A").getextrema() == (255, 255)
     return image
 
 
