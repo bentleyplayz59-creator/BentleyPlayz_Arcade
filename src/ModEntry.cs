@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.Buildings;
 using StardewValley.GameData.Buildings;
+using StardewValley.Locations;
 
 namespace BentleyPlayz.Arcade
 {
@@ -13,9 +16,26 @@ namespace BentleyPlayz.Arcade
         private const string BuildingId = "BentleyPlayz_Arcade";
         private const string ExteriorAsset = "Mods/BentleyPlayz.Arcade/ArcadeExterior";
 
+        // --- Flashing sign overlay (patch 2) ---------------------------------------------
+        // assets/ArcadeSignFrames.png = 5 transparent frames of 48x22 (sheet 240x22) holding only the
+        // bulbs + letters. They are drawn over the sign that is ALSO baked into the exterior, at the
+        // same sprite pixel (SignX, SignY). These MUST match SIGN_X/SIGN_Y/SIGN_W/SIGN_H in
+        // tools/build_arcade_art.py (CI checks). If the overlay fails, the baked sign still reads fine.
+        private const int Scale = 4;
+        private const int SignX = 32;
+        private const int SignY = 46;
+        private const int SignW = 48;
+        private const int SignH = 22;
+        private const int SignFrames = 5;
+        private const double FrameMs = 140.0;
+        private Texture2D? signFrames;
+        private bool signFailed;
+        private bool renderErrorLogged;
+
         public override void Entry(IModHelper helper)
         {
             helper.Events.Content.AssetRequested += OnAssetRequested;
+            helper.Events.Display.RenderedWorld += OnRenderedWorld;
             helper.Events.GameLoop.SaveLoaded += (_, _) => SelfCheck("SaveLoaded");
             helper.Events.GameLoop.DayStarted += (_, _) => SelfCheck("DayStarted");
             Monitor.Log($"Arcade {ModManifest.Version} ready; exterior asset key is '{ExteriorAsset}'.", LogLevel.Info);
@@ -66,6 +86,57 @@ namespace BentleyPlayz.Arcade
                     Monitor.Log($"Could not register {BuildingId}: {ex}", LogLevel.Error);
                 }
             });
+        }
+
+        private Texture2D? GetSignFrames()
+        {
+            if (signFrames != null || signFailed)
+                return signFrames;
+            try
+            {
+                signFrames = Helper.ModContent.Load<Texture2D>("assets/ArcadeSignFrames.png");
+                if (signFrames.Width != SignW * SignFrames || signFrames.Height != SignH)
+                    Monitor.Log($"Sign frames are {signFrames.Width}x{signFrames.Height}, expected {SignW * SignFrames}x{SignH}; flashing may look wrong.", LogLevel.Warn);
+            }
+            catch (Exception ex)
+            {
+                signFailed = true;
+                Monitor.Log($"Could not load sign frames; the baked sign is still shown, flashing disabled: {ex.Message}", LogLevel.Error);
+            }
+            return signFrames;
+        }
+
+        private void OnRenderedWorld(object? sender, RenderedWorldEventArgs e)
+        {
+            try
+            {
+                if (!Context.IsWorldReady || Game1.currentLocation is not Farm farm)
+                    return;
+                Texture2D? frames = GetSignFrames();
+                if (frames is null)
+                    return;
+
+                int frame = (int)(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / FrameMs) % SignFrames;
+                foreach (Building building in farm.buildings)
+                {
+                    if (building.buildingType.Value != BuildingId || building.isUnderConstruction())
+                        continue;
+                    // Exterior is 8 tiles (128 px) tall, bottom-aligned to the 3-tile footprint.
+                    Vector2 topLeft = new(building.tileX.Value * 64f, (building.tileY.Value + 3 - 8) * 64f);
+                    Vector2 world = topLeft + new Vector2(SignX * Scale, SignY * Scale);
+                    Vector2 screen = Game1.GlobalToLocal(Game1.viewport, world);
+                    Rectangle source = new(frame * SignW, 0, SignW, SignH);
+                    e.SpriteBatch.Draw(frames, screen, source, Color.White, 0f, Vector2.Zero, Scale, SpriteEffects.None, 0f);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (!renderErrorLogged)
+                {
+                    renderErrorLogged = true;
+                    Monitor.Log($"Sign overlay render failed (logged once): {ex.Message}", LogLevel.Error);
+                }
+            }
         }
 
         private void SelfCheck(string stage)

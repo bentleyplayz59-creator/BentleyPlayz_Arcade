@@ -1,5 +1,12 @@
 # Development notes
 
+## 0.3.7 ARCADE SIGN REDO, patch 2 of 2: flashing overlay (version bumped to 0.3.7)
+- Re-added a small RenderedWorld overlay (earlier removed in 0.3.6 for alignment/scaling trouble). It draws assets/ArcadeSignFrames.png (5 frames of 48x22: bulbs chase + letters cycle colour, 140 ms per frame) over the baked sign at sprite px (32,46), scale 4, using the formula topLeft=(tileX*64, (tileY+3-8)*64) + (SignX*4, SignY*4). That same formula was seen aligned in-game in 0.3.1.
+- SAFETY: the sign is also baked into ArcadeExterior.png, so a missing/failed overlay just means no flashing; errors are caught and logged once; frames load lazily with their own try/catch.
+- CI changes: the old guards forbidding RenderedWorld/ArcadeMarquee were replaced. CI now requires the overlay, requires assets/ArcadeSignFrames.png (240x22), and asserts ModEntry.cs SignX/SignY/SignW/SignH equal SIGN_X/SIGN_Y/SIGN_W/SIGN_H in tools/build_arcade_art.py. The old name ArcadeMarquee stays forbidden (use ArcadeSignFrames).
+- To change the sign position/size: edit SIGN_* in the generator AND the Sign* consts in ModEntry.cs together, or CI fails.
+- Needs Android in-game confirmation of flashing + alignment.
+
 ## ARCADE SIGN REDO, patch 1 of 2 (baked sign; ships under 0.3.6 metadata, 0.3.7 bump comes with patch 2)
 - User feedback (screenshot 135346.jpg): sign was tiny/unreadable (32x32 Saloon panel with 3x5 letters touching the frame). Only the sign is changed.
 - Sign is now a wide 48x22 marquee sign baked into the exterior at sprite px (SIGN_X=32, SIGN_Y=46): navy outline, gold frame, dark face, two rows of 11 warm bulbs, and real 5x7 "ARCADE" lettering (cream with magenta drop shadow). See the SIGN comment block in tools/build_arcade_art.py for the exact row layout.
