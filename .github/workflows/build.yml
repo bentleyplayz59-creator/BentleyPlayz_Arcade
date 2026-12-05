@@ -126,7 +126,7 @@ jobs:
               assert path.is_file(), f"Missing: {path}"
           entries=sorted(p.name for p in root.iterdir())
           assert entries==["BentleyPlayz_Arcade","BentleyPlayz_Arcade_Content"], entries
-          assert not [str(p) for p in mod.rglob("*.zip")]
+          assert not [str(p) for p in root.rglob("*.zip")]
           assert Path("preview/ArcadeExterior_preview_x5.png").is_file()
           assert Path("preview/ArcadeInterior_preview_x3.png").is_file()
           print("PASS: two SMAPI-discoverable sibling folders, each with its manifest at its root; previews separate.")

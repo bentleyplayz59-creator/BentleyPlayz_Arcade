@@ -51,7 +51,6 @@ def main():
         "Description": "Original arcade wallpaper, wall displays, and flooring for BentleyPlayz Arcade.",
         "UniqueID": "BentleyPlayz.Arcade.Content",
         "ContentPackFor": {"UniqueID": "Pathoschild.ContentPatcher"},
-        "Dependencies": [{"UniqueID": "BentleyPlayz.Arcade", "IsRequired": True}]
     }
     (CONTENT / "manifest.json").write_text(json.dumps(content_manifest, indent=2) + "\n", encoding="utf-8")
     build_interior(CONTENT)
