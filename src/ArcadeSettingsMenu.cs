@@ -91,7 +91,8 @@ namespace BentleyPlayz.Arcade
         {
             IClickableMenu.drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
             base.draw(b);
-            SpriteText.drawString(b, "BentleyPlayz Arcade", xPositionOnScreen + 64, yPositionOnScreen + 48);
+            Utility.drawTextWithShadow(b, "BentleyPlayz Arcade", Game1.dialogueFont,
+                new Vector2(xPositionOnScreen + 64, yPositionOnScreen + 48), Game1.textColor);
             Utility.drawTextWithShadow(b, "Sign animation speed", Game1.dialogueFont,
                 new Vector2(xPositionOnScreen + 112, yPositionOnScreen + 150), Game1.textColor);
             Utility.drawTextWithShadow(b, "Faster", Game1.smallFont,
