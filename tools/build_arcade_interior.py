@@ -82,7 +82,7 @@ def validate(map_path, sheet_path):
         assert art.size == (ART_WIDTH, ART_HEIGHT), art.size
         assert art.getchannel("A").getextrema() == (255, 255)
         assert art.crop((0, 0, ART_WIDTH, 48)).getbbox() is not None
-        assert art.crop((0, 48, ART_WIDTH, ART_HEIGHT)).getbbox() is not None
+        assert art.crop((0, 48, ART_WIDTH, ART_HEIGHT)).getchannel("A").getextrema() == (0, 0)
 
     old_layers = {l.get("name"): [int(t.get("gid", 0)) for t in l.find("data")] for l in source.findall("layer")}
     new_layers = {l.get("name"): [int(t.get("gid", 0)) for t in l.find("data")] for l in root.findall("layer")}
