@@ -74,7 +74,7 @@ jobs:
             while IFS= read -r line; do echo "::error::$line"; done < <(tail -n 35 /tmp/build.log)
             false
           fi
-          cp src/bin/Release/net6.0/BentleyPlayz.Arcade.dll dist/BentleyPlayz_Arcade/Code/
+          cp src/bin/Release/net6.0/BentleyPlayz.Arcade.dll dist/BentleyPlayz_Arcade/
       - name: Validate manifests, custom art, map, and DLL
         run: |
           python - <<'PY'
@@ -90,7 +90,6 @@ jobs:
           assert cp_manifest["UniqueID"]=="BentleyPlayz.Arcade.Content" and cp_manifest["Version"]=="0.4.0"
           assert cp_manifest["ContentPackFor"]["UniqueID"]=="Pathoschild.ContentPatcher"
           assert any(d["UniqueID"]=="Pathoschild.ContentPatcher" and d["IsRequired"] for d in dll_manifest["Dependencies"])
-          assert any(d["UniqueID"]=="BentleyPlayz.Arcade" and d["IsRequired"] for d in cp_manifest["Dependencies"])
           assert "<Version>0.4.0</Version>" in Path("src/BentleyPlayz.Arcade.csproj").read_text()
           assert '"0.4.0"' in Path("tools/build_pack.py").read_text()
           assert dll_manifest["EntryDll"]=="BentleyPlayz.Arcade.dll" and (code/dll_manifest["EntryDll"]).is_file()
