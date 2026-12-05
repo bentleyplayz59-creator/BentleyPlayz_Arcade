@@ -1,7 +1,7 @@
 {
   "Name": "BentleyPlayz Arcade",
   "Author": "BentleyPlayz",
-  "Version": "0.3.6",
+  "Version": "0.3.8",
   "Description": "A custom arcade building with a vanilla-style sign and detailed arcade facade.",
   "UniqueID": "BentleyPlayz.Arcade",
   "EntryDll": "BentleyPlayz.Arcade.dll",

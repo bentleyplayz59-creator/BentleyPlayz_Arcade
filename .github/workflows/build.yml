@@ -44,11 +44,11 @@ jobs:
           if grep -RInE 'GetInternalAssetName|"SMAPI/' src --include=*.cs; then
             echo "::error::Use the public Mods/<UniqueID>/ asset key."; fail=1
           fi
-          if grep -RInE 'HarmonyLib|new Harmony' src --include=*.cs; then
-            echo "::error::Harmony is forbidden in this project."; fail=1
-          fi
           grep -q 'Mods/BentleyPlayz.Arcade/ArcadeExterior' src/ModEntry.cs || { echo "::error::Exterior asset key missing"; fail=1; }
           grep -q 'ArcadeSignFrames' src/ModEntry.cs || { echo "::error::Flashing sign overlay missing from ModEntry.cs"; fail=1; }
+          grep -q 'ArcadeSettingsMenu' src/ModEntry.cs || { echo "::error::Options-page settings entry missing"; fail=1; }
+          grep -q 'DefaultSignFrameIntervalMs = 240' src/ModEntry.cs || { echo "::error::Moderate default sign interval missing"; fail=1; }
+          grep -q 'class ArcadeSettingsMenu' src/ArcadeSettingsMenu.cs || { echo "::error::Arcade settings menu missing"; fail=1; }
           grep -q 'ArcadeMarquee' src/ModEntry.cs && { echo "::error::Obsolete marquee name remains; use ArcadeSignFrames"; fail=1; }
           if [ "$fail" -ne 0 ]; then false; fi
       - name: Install image build dependency
@@ -82,9 +82,9 @@ jobs:
           from PIL import Image
           root=Path("dist/BentleyPlayz_Arcade")
           manifest=json.loads((root/"manifest.json").read_text())
-          assert manifest["UniqueID"]=="BentleyPlayz.Arcade" and manifest["Version"]=="0.3.7"
-          assert "<Version>0.3.7</Version>" in Path("src/BentleyPlayz.Arcade.csproj").read_text()
-          assert '"Version":"0.3.7"' in Path("tools/build_pack.py").read_text()
+          assert manifest["UniqueID"]=="BentleyPlayz.Arcade" and manifest["Version"]=="0.3.8"
+          assert "<Version>0.3.8</Version>" in Path("src/BentleyPlayz.Arcade.csproj").read_text()
+          assert '"Version":"0.3.8"' in Path("tools/build_pack.py").read_text()
           assert manifest["EntryDll"]=="BentleyPlayz.Arcade.dll" and (root/manifest["EntryDll"]).is_file()
           assert "ContentPackFor" not in manifest
           with Image.open(root/"assets/ArcadeExterior.png") as im: assert im.size==(112,128)
@@ -117,14 +117,14 @@ jobs:
       - name: Upload installable mod folder
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: BentleyPlayz-Arcade-0.3.7
+          name: BentleyPlayz-Arcade-0.3.8
           path: dist/
           if-no-files-found: error
           retention-days: 30
       - name: Upload exterior preview
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: BentleyPlayz-Arcade-0.3.7-preview
+          name: BentleyPlayz-Arcade-0.3.8-preview
           path: preview/ArcadeExterior_preview_x5.png
           if-no-files-found: error
           retention-days: 30

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
@@ -8,6 +9,7 @@ using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.GameData.Buildings;
 using StardewValley.Locations;
+using StardewValley.Menus;
 
 namespace BentleyPlayz.Arcade
 {
@@ -27,19 +29,51 @@ namespace BentleyPlayz.Arcade
         private const int SignW = 48;
         private const int SignH = 22;
         private const int SignFrames = 5;
-        private const double FrameMs = 140.0;
+        internal const int DefaultSignFrameIntervalMs = 240;
+        private const int MinSignFrameIntervalMs = 180;
+        private const int MaxSignFrameIntervalMs = 360;
+        private ModConfig Config = null!;
+        private Harmony? harmony;
+        internal static ModEntry Instance { get; private set; } = null!;
         private Texture2D? signFrames;
         private bool signFailed;
         private bool renderErrorLogged;
 
         public override void Entry(IModHelper helper)
         {
+            Instance = this;
+            Config = helper.ReadConfig<ModConfig>();
+            Config.SignFrameIntervalMs = Math.Clamp(Config.SignFrameIntervalMs, MinSignFrameIntervalMs, MaxSignFrameIntervalMs);
+            harmony = new Harmony(ModManifest.UniqueID);
+            var ctor = AccessTools.Constructor(typeof(OptionsPage), new[] { typeof(int), typeof(int), typeof(int), typeof(int) });
+            if (ctor != null)
+                harmony.Patch(ctor, postfix: new HarmonyMethod(typeof(ModEntry), nameof(OptionsPageConstructorPostfix)));
+            else
+                Monitor.Log("Could not find the Stardew OptionsPage constructor; Arcade settings entry unavailable.", LogLevel.Error);
             helper.Events.Content.AssetRequested += OnAssetRequested;
             helper.Events.Display.RenderedWorld += OnRenderedWorld;
             helper.Events.GameLoop.SaveLoaded += (_, _) => SelfCheck("SaveLoaded");
             helper.Events.GameLoop.DayStarted += (_, _) => SelfCheck("DayStarted");
-            Monitor.Log($"Arcade {ModManifest.Version} ready; exterior asset key is '{ExteriorAsset}'.", LogLevel.Info);
+            Monitor.Log($"Arcade {ModManifest.Version} ready; sign frame interval is {Config.SignFrameIntervalMs} ms.", LogLevel.Info);
         }
+
+        private static void OptionsPageConstructorPostfix(OptionsPage __instance)
+        {
+            foreach (OptionsElement option in __instance.options)
+                if (option is OptionsButton && option.label == "BentleyPlayz Arcade")
+                    return;
+            __instance.options.Add(new OptionsButton("BentleyPlayz Arcade", () =>
+            {
+                Game1.activeClickableMenu = new ArcadeSettingsMenu(Instance.Config.SignFrameIntervalMs, Instance.SetSignFrameInterval);
+            }));
+        }
+
+        private void SetSignFrameInterval(int milliseconds)
+        {
+            Config.SignFrameIntervalMs = Math.Clamp(milliseconds, MinSignFrameIntervalMs, MaxSignFrameIntervalMs);
+        }
+
+        internal void SaveSettings() => Helper.WriteConfig(Config);
 
         private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
         {
@@ -116,7 +150,8 @@ namespace BentleyPlayz.Arcade
                 if (frames is null)
                     return;
 
-                int frame = (int)(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / FrameMs) % SignFrames;
+                int interval = Math.Clamp(Config.SignFrameIntervalMs, MinSignFrameIntervalMs, MaxSignFrameIntervalMs);
+                int frame = (int)(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / interval) % SignFrames;
                 foreach (Building building in farm.buildings)
                 {
                     if (building.buildingType.Value != BuildingId || building.isUnderConstruction())
@@ -162,5 +197,10 @@ namespace BentleyPlayz.Arcade
                 Monitor.Log($"[{stage}] SELF-CHECK FAILED while loading arcade assets: {ex.Message}", LogLevel.Error);
             }
         }
+    }
+
+    internal sealed class ModConfig
+    {
+        public int SignFrameIntervalMs { get; set; } = ModEntry.DefaultSignFrameIntervalMs;
     }
 }

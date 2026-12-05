@@ -18,7 +18,7 @@ def main():
     preview=Image.new("RGBA",(img.width+16,img.height+16),(104,137,77,255))
     preview.alpha_composite(img,(8,8))
     preview.resize((preview.width*5,preview.height*5),Image.Resampling.NEAREST).save(preview_path)
-    manifest={"Name":"BentleyPlayz Arcade","Author":"BentleyPlayz","Version":"0.3.7","Description":"A custom arcade building with a vanilla-style sign and detailed arcade facade.","UniqueID":"BentleyPlayz.Arcade","EntryDll":"BentleyPlayz.Arcade.dll","MinimumApiVersion":"4.0.0"}
+    manifest={"Name":"BentleyPlayz Arcade","Author":"BentleyPlayz","Version":"0.3.8","Description":"A custom arcade building with a vanilla-style sign and detailed arcade facade.","UniqueID":"BentleyPlayz.Arcade","EntryDll":"BentleyPlayz.Arcade.dll","MinimumApiVersion":"4.0.0"}
     (PACK/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
     with Image.open(ASSETS/"ArcadeExterior.png") as im: assert im.size==(112,128), im.size
     with Image.open(ASSETS/"ArcadeSignFrames.png") as im: assert im.size==(240,22), im.size
