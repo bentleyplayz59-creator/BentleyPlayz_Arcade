@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "reference" / "BentleyPlayz_MoreDrinks" / "reference-assets" / "Maps_Shed2.tmx"
 MAP_NAME = "BentleyPlayz_ArcadeInterior"
 SHEET = "ArcadeInteriorTiles.png"
-FIRST_GID = 4353
+FIRST_GID = 4865
 MAP_WIDTH = 19
 ART_WIDTH = 272
 ART_HEIGHT = 256
@@ -46,13 +46,19 @@ def build(output_dir):
         # Keep the custom lower wall/baseboard trim above the floor.
         buildings[3 * MAP_WIDTH + x].set("gid", str(art_gid(x, 3)))
 
-    tileset = next(t for t in root.findall("tileset") if t.get("name") == "walls_and_floors")
-    tileset.set("name", "z_bentley_arcade")
-    tileset.set("tilecount", str(SHEET_TILE_COUNT))
-    tileset.set("columns", str(SHEET_COLUMNS))
-    tileset.find("image").attrib.update(
-        source=SHEET, width=str(ART_WIDTH), height=str(ART_HEIGHT)
-    )
+    # Stardew's floor-update pipeline requires this exact vanilla tilesheet name.
+    vanilla_sheet = next(t for t in root.findall("tileset") if t.get("name") == "walls_and_floors")
+    assert vanilla_sheet.get("firstgid") == "4353"
+    assert vanilla_sheet.find("image").get("source").endswith("Maps_walls_and_floors")
+    arcade_sheet = ET.Element("tileset", {
+        "firstgid": str(FIRST_GID), "name": "z_bentley_arcade",
+        "tilewidth": "16", "tileheight": "16",
+        "tilecount": str(SHEET_TILE_COUNT), "columns": str(SHEET_COLUMNS)
+    })
+    ET.SubElement(arcade_sheet, "image", {
+        "source": SHEET, "width": str(ART_WIDTH), "height": str(ART_HEIGHT)
+    })
+    root.append(arcade_sheet)
 
     # Keep vanilla floor repaint metadata intact. Only remove wallpaper metadata,
     # since the upper wall artwork is custom and should not be repainted over.
@@ -81,7 +87,11 @@ def validate(map_path, sheet_path):
     source = ET.parse(SOURCE).getroot()
     assert root.get("width") == "19" and root.get("height") == "17"
     images = [i.get("source") for i in root.iter("image")]
-    assert images == ["townInterior.png", "townInterior.png", SHEET], images
+    assert images == ["townInterior.png", "townInterior.png", "walls_and_floors.png", SHEET], images
+    vanilla = next(t for t in root.findall("tileset") if t.get("name") == "walls_and_floors")
+    assert vanilla.get("firstgid") == "4353" and vanilla.find("image").get("source") == "walls_and_floors.png"
+    custom = next(t for t in root.findall("tileset") if t.get("name") == "z_bentley_arcade")
+    assert custom.get("firstgid") == str(FIRST_GID) and custom.find("image").get("source") == SHEET
     with Image.open(sheet_path) as art:
         assert art.size == (ART_WIDTH, ART_HEIGHT), art.size
         assert art.getchannel("A").getextrema() == (255, 255)

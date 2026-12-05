@@ -86,12 +86,12 @@ jobs:
           dll_manifest=json.loads((code/"manifest.json").read_text())
           cp_manifest=json.loads((content/"manifest.json").read_text())
           changes=json.loads((content/"content.json").read_text())
-          assert dll_manifest["UniqueID"]=="BentleyPlayz.Arcade" and dll_manifest["Version"]=="0.4.2"
-          assert cp_manifest["UniqueID"]=="BentleyPlayz.Arcade.Content" and cp_manifest["Version"]=="0.4.2"
+          assert dll_manifest["UniqueID"]=="BentleyPlayz.Arcade" and dll_manifest["Version"]=="0.4.3"
+          assert cp_manifest["UniqueID"]=="BentleyPlayz.Arcade.Content" and cp_manifest["Version"]=="0.4.3"
           assert cp_manifest["ContentPackFor"]["UniqueID"]=="Pathoschild.ContentPatcher"
           assert any(d["UniqueID"]=="Pathoschild.ContentPatcher" and d["IsRequired"] for d in dll_manifest["Dependencies"])
-          assert "<Version>0.4.2</Version>" in Path("src/BentleyPlayz.Arcade.csproj").read_text()
-          assert '"0.4.2"' in Path("tools/build_pack.py").read_text()
+          assert "<Version>0.4.3</Version>" in Path("src/BentleyPlayz.Arcade.csproj").read_text()
+          assert '"0.4.3"' in Path("tools/build_pack.py").read_text()
           assert dll_manifest["EntryDll"]=="BentleyPlayz.Arcade.dll" and (code/dll_manifest["EntryDll"]).is_file()
           assert "ContentPackFor" not in dll_manifest
           with Image.open(code/"assets/ArcadeExterior.png") as im: assert im.size==(112,128)
@@ -133,21 +133,21 @@ jobs:
       - name: Upload installable mod folder
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: BentleyPlayz-Arcade-0.4.2
+          name: BentleyPlayz-Arcade-0.4.3
           path: dist/
           if-no-files-found: error
           retention-days: 30
       - name: Upload exterior preview
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: BentleyPlayz-Arcade-0.4.2-preview
+          name: BentleyPlayz-Arcade-0.4.3-preview
           path: preview/ArcadeExterior_preview_x5.png
           if-no-files-found: error
           retention-days: 30
       - name: Upload interior preview
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: BentleyPlayz-Arcade-0.4.2-interior-preview
+          name: BentleyPlayz-Arcade-0.4.3-interior-preview
           path: preview/ArcadeInterior_preview_x3.png
           if-no-files-found: error
           retention-days: 30
