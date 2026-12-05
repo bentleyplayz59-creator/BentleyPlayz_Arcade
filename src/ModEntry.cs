@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
@@ -33,7 +32,6 @@ namespace BentleyPlayz.Arcade
         private const int MinSignFrameIntervalMs = 180;
         private const int MaxSignFrameIntervalMs = 360;
         private ModConfig Config = null!;
-        private Harmony? harmony;
         internal static ModEntry Instance { get; private set; } = null!;
         private Texture2D? signFrames;
         private bool signFailed;
@@ -44,12 +42,7 @@ namespace BentleyPlayz.Arcade
             Instance = this;
             Config = helper.ReadConfig<ModConfig>();
             Config.SignFrameIntervalMs = Math.Clamp(Config.SignFrameIntervalMs, MinSignFrameIntervalMs, MaxSignFrameIntervalMs);
-            harmony = new Harmony(ModManifest.UniqueID);
-            var ctor = AccessTools.Constructor(typeof(OptionsPage), new[] { typeof(int), typeof(int), typeof(int), typeof(int) });
-            if (ctor != null)
-                harmony.Patch(ctor, postfix: new HarmonyMethod(typeof(ModEntry), nameof(OptionsPageConstructorPostfix)));
-            else
-                Monitor.Log("Could not find the Stardew OptionsPage constructor; Arcade settings entry unavailable.", LogLevel.Error);
+            helper.Events.Display.MenuChanged += OnMenuChanged;
             helper.Events.Content.AssetRequested += OnAssetRequested;
             helper.Events.Display.RenderedWorld += OnRenderedWorld;
             helper.Events.GameLoop.SaveLoaded += (_, _) => SelfCheck("SaveLoaded");
@@ -57,14 +50,19 @@ namespace BentleyPlayz.Arcade
             Monitor.Log($"Arcade {ModManifest.Version} ready; sign frame interval is {Config.SignFrameIntervalMs} ms.", LogLevel.Info);
         }
 
-        private static void OptionsPageConstructorPostfix(OptionsPage __instance)
+        private void OnMenuChanged(object? sender, MenuChangedEventArgs e)
         {
-            foreach (OptionsElement option in __instance.options)
+            // GameMenu constructs all pages up front. Inject after construction but before the Options page is drawn.
+            if (e.NewMenu is not GameMenu menu || menu.pages.Count <= 6 || menu.pages[6] is not OptionsPage options)
+                return;
+
+            foreach (OptionsElement option in options.options)
                 if (option is OptionsButton && option.label == "BentleyPlayz Arcade")
                     return;
-            __instance.options.Add(new OptionsButton("BentleyPlayz Arcade", () =>
+
+            options.options.Add(new OptionsButton("BentleyPlayz Arcade", () =>
             {
-                Game1.activeClickableMenu = new ArcadeSettingsMenu(Instance.Config.SignFrameIntervalMs, Instance.SetSignFrameInterval);
+                Game1.activeClickableMenu = new ArcadeSettingsMenu(Config.SignFrameIntervalMs, SetSignFrameInterval);
             }));
         }
 
