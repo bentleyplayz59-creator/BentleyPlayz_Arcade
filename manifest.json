@@ -1,9 +1,15 @@
 {
   "Name": "BentleyPlayz Arcade",
   "Author": "BentleyPlayz",
-  "Version": "0.3.8",
-  "Description": "A custom arcade building with a vanilla-style sign and detailed arcade facade.",
+  "Version": "0.3.9",
+  "Description": "A custom farm-placeable arcade building with an original arcade interior.",
   "UniqueID": "BentleyPlayz.Arcade",
   "EntryDll": "BentleyPlayz.Arcade.dll",
-  "MinimumApiVersion": "4.0.0"
+  "MinimumApiVersion": "4.0.0",
+  "Dependencies": [
+    {
+      "UniqueID": "Pathoschild.ContentPatcher",
+      "IsRequired": true
+    }
+  ]
 }

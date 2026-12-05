@@ -1,20 +1,21 @@
 # BentleyPlayz Arcade
 
-**Current release: 0.3.8**
+**Current release: 0.3.9**
 
 A farm-placeable arcade building for Stardew Valley 1.6.
 
-The exterior follows the custom-building construction approach used by the BentleyPlayz café: the vanilla Big Shed supplies the game-compatible silhouette, while the generator rebuilds the visible facade with a coordinated arcade palette, display windows showing tiny arcade cabinets, striped canopies, architectural trim, warm lights, and a sign panel sourced from vanilla Stardew Saloon sign art and repainted to read **ARCADE**.
+The exterior is generated as original arcade pixel art with a custom marquee, display windows, striped canopies, architectural trim, and decorative lights. The interior now follows the proven two-part structure used by the BentleyPlayz More Drinks reference project: a SMAPI DLL registers the Robin-buildable building, while a companion Content Patcher pack loads a custom Shed2-based interior map with an original tilesheet.
 
-- Built by Robin.
-- 100 Wood and 20 Stone.
+The interior artwork is drawn from scratch for this mod. Vanilla Shed2 is used only as the technical room-layout reference; vanilla wallpaper and flooring artwork are not used as the base.
+
+- Original arcade wallpaper with custom wall-mounted pixel-art displays.
+- Original dark neon-checker flooring and illuminated center lane.
+- No furniture is included in this phase.
+- Built by Robin for 100 Wood and 20 Stone.
 - One construction day, no gold cost.
 - 7x3 construction footprint, door at (3,2).
-- Uses the game's built-in Shed2 interior map.
-- No custom rendering hooks or Harmony patches are used.
+- Sign animation defaults to 240 ms per frame. Open Options > BentleyPlayz Arcade to adjust it with the draggable slider. A slower rate may reduce flashing, but no setting can guarantee seizure safety.
 
-The sign animation defaults to a moderately slower 240 ms per frame. Open Options → BentleyPlayz Arcade to adjust it with the draggable speed slider; the selected value is saved between sessions. A slower rate may reduce flashing, but no setting can guarantee seizure safety.
+Requirements: Stardew Valley 1.6, SMAPI 4.0.0 or later, and Content Patcher.
 
-Requirements: Stardew Valley 1.6 and SMAPI 4.0.0 or later.
-
-The ZIP contains exactly one top-level `BentleyPlayz_Arcade` folder, with its manifest, DLL, and assets directly inside. Extract that folder into Mods. The generated preview is uploaded separately and is not included in the mod package.
+The installable artifact contains exactly one top-level `BentleyPlayz_Arcade` folder. Inside it are `Code/` (the SMAPI DLL mod) and `Content/` (the Content Patcher pack). Keep both folders together when installing into Mods.

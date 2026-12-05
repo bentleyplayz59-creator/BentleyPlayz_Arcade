@@ -105,13 +105,13 @@ namespace BentleyPlayz.Arcade
                             new BuildingMaterial { ItemId = "(O)388", Amount = 100 },
                             new BuildingMaterial { ItemId = "(O)390", Amount = 20 }
                         },
-                        IndoorMap = "Shed2",
+                        IndoorMap = "BentleyPlayz_ArcadeInterior",
                         IndoorMapType = "StardewValley.Shed",
                         DrawShadow = true,
                         FadeWhenBehind = true,
                         AllowsFlooringUnderneath = true
                     };
-                    Monitor.Log($"Registered {BuildingId} (texture '{ExteriorAsset}', 7x3, door 3,2, Shed2 interior).", LogLevel.Info);
+                    Monitor.Log($"Registered {BuildingId} (texture '{ExteriorAsset}', 7x3, door 3,2, custom arcade interior).", LogLevel.Info);
                 }
                 catch (Exception ex)
                 {
