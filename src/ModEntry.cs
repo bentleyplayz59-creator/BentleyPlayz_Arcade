@@ -136,7 +136,7 @@ namespace BentleyPlayz.Arcade
                 if (sign is null)
                     return;
 
-                int frame = (int)(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / 140.0) % 5;
+                int frame = (int)(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / 700.0) % 5;
                 foreach (Building building in farm.buildings)
                 {
                     if (building.buildingType.Value != BuildingId || building.isUnderConstruction())

@@ -31,3 +31,11 @@
 - CI now checks that the manifest version, generated package version, project version, and artifact name all match.
 - Every distinct build/artifact gets a new version number. Re-running an unchanged commit may reuse its version; any source/build change producing a new artifact increments the patch version at minimum. Never publish different artifacts under the same mod version.
 - This is a version-metadata correction; it does not claim additional gameplay or art changes beyond 0.3.2.
+
+
+## 0.3.4 exterior palette and marquee correction
+- Reworked the vanilla Big Shed recolor using material-region tonal mapping that preserves source luminance and pixel shading: muted slate-teal roof, restrained warm brick fascia, warm limestone walls, and dark wood door.
+- Removed saturated violet/blue wall treatment and artificial horizontal neon bands that overwhelmed the original architecture.
+- Corrected marquee source rectangle from 48x16 to the generated frame size of 32x16; each frame now advances by exactly 32 pixels, preventing adjacent-frame bleed/duplicate lettering.
+- Slowed marquee animation from 140 ms to 700 ms per frame (3.5-second full cycle).
+- Incremented all release metadata to 0.3.4. Android in-game appearance still requires a fresh runtime check.

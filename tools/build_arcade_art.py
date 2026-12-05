@@ -24,43 +24,41 @@ def luminance(c):
     return (0.299*c[0]+0.587*c[1]+0.114*c[2])/255
 
 def recolor(source):
+    """Retone the vanilla sprite by architectural material, preserving pixel shading."""
     img=source.copy().convert("RGBA")
     src=source.convert("RGBA")
-    sp=src.load(); p=img.load()
+    px=img.load()
+    original=src.load()
+
+    def tone(color, lum):
+        shadow, mid, light = [rgb(c) for c in color]
+        t=max(0.0,min(1.0,(lum-0.12)/0.76))
+        if t < 0.52:
+            return mix(shadow,mid,t/0.52)
+        return mix(mid,light,(t-0.52)/0.48)
+
+    # Restrained jewel-box arcade palette: slate teal roof, warm brick fascia,
+    # and warm limestone walls. Original pixel luminance preserves highlights,
+    # mortar, stone blocks, roof scallops, window frames, and wood grain.
     for y in range(H):
         for x in range(W):
-            r,g,b,a=sp[x,y]
-            if a == 0: continue
+            r,g,b,a=original[x,y]
+            if a == 0:
+                continue
             lum=luminance((r,g,b))
-            # Preserve the door's recognizable woodwork while giving it a rich finish.
-            if 44 <= x <= 68 and y >= 82:
-                lo,hi=rgb("#432b3c"),rgb("#d49a63")
-            elif y < 55:
-                # Deep indigo roof with vivid violet/cyan highlights.
-                lo,hi=rgb("#25245a"),rgb("#72d9df")
+            if y < 55:
+                palette=("#172b35","#294653","#607b7d")
             elif y < 83:
-                # Main walls: saturated berry-to-lavender clapboard.
-                lo,hi=rgb("#713b91"),rgb("#f0a6df")
+                palette=("#56323a","#80505a","#b17a70")
+            elif 44 <= x <= 68 and y >= 82:
+                palette=("#382b29","#65483a","#9a7654")
             else:
-                # Lower walls and trim: warm cream with plum shadowing.
-                lo,hi=rgb("#754b73"),rgb("#f5dfc5")
-            p[x,y]=mix(lo,hi,(lum-0.04)/0.72)
-    # Repaint only the existing plaque area; retain the exact base alpha mask.
-    d=ImageDraw.Draw(img)
-    d.rectangle((41,29,70,42),fill=rgb("#211b45")+(255,),outline=rgb("#f6c85c")+(255,))
-    d.rectangle((43,31,68,40),fill=rgb("#603d9b")+(255,),outline=rgb("#a8f4ed")+(255,))
-    # Pixel-art starburst logo, centered and deliberately legible at game scale.
-    gold=rgb("#ffe27a")+(255,); white=rgb("#fff3db")+(255,)
-    for q in [(55,32),(54,33),(56,33),(55,34),(55,36),(54,37),(56,37)]:
-        d.point(q,fill=gold)
-    # Slim decorative bands, all constrained to already-opaque pixels.
-    for y in (57,58,79,80):
-        for x in range(W):
-            if p[x,y][3]:
-                p[x,y]=rgb("#f4c45f")+(255,) if (x//4)%2==0 else rgb("#6ee0d4")+(255,)
-    # Drawing tools can touch transparent pixels in the plaque; restore the exact vanilla alpha mask.
+                palette=("#74604b","#b49a73","#e0cda5")
+            px[x,y]=tone(palette,lum)+(255,)
+
+    # No added neon stripes or hand-painted blocks: keep the vanilla facade's
+    # original detail and silhouette intact.
     img.putalpha(src.getchannel("A"))
-    # Retain exact source silhouette: no opaque pixels may be added or removed.
     assert ImageChops.difference(src.getchannel("A"),img.getchannel("A")).getbbox() is None
     return img
 
@@ -103,7 +101,7 @@ def build(output_dir):
     mask=ImageChops.difference(source.getchannel("A"),exterior.getchannel("A")).getbbox()
     assert mask is None,"Vanilla Big Shed silhouette changed"
     print(f"Vanilla Big Shed silhouette: 100% identical; retextured opaque pixels: {changed}")
-    print("Generated 5 animated logo frames (32x16 each) aligned to the original gable plaque.")
+    print("Generated 5 animated logo frames (32x16 each) for the original gable plaque.")
 
 if __name__=="__main__":
     import sys
