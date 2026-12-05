@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from build_arcade_art import build as build_art, build_sign_frames
 from build_arcade_interior import apply as build_interior
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 
 
 def main():

@@ -35,9 +35,11 @@ def build(output_dir):
     assert set(("Back", "Buildings")).issubset(layers)
     back, buildings = layers["Back"], layers["Buildings"]
     for x in range(1, 18):
-        for y in range(1, 17):
+        # Replace only the two upper wall rows. Keep the original Shed2 Back
+        # layer from row 3 downward so the entire walkable floor stays vanilla.
+        for y in (1, 2):
             back[y * MAP_WIDTH + x].set("gid", str(art_gid(x, y)))
-        # Match the reference cafe's wall/baseboard layering exactly.
+        # Preserve the custom lower wall/baseboard trim on the Buildings layer.
         buildings[3 * MAP_WIDTH + x].set("gid", str(art_gid(x, 3)))
 
     tileset = next(t for t in root.findall("tileset") if t.get("name") == "walls_and_floors")
@@ -48,14 +50,15 @@ def build(output_dir):
         source=SHEET, width=str(ART_WIDTH), height=str(ART_HEIGHT)
     )
 
-    # Remove dynamic wallpaper/floor repaint metadata so the game cannot overwrite the custom art.
+    # Keep vanilla floor repaint metadata intact. Only remove wallpaper metadata,
+    # since the upper wall artwork is custom and should not be repainted over.
     props = root.find("properties")
     for prop in list(props):
-        if prop.get("name") in ("WallIDs", "FloorIDs"):
+        if prop.get("name") == "WallIDs":
             props.remove(prop)
     for group in root.findall("objectgroup"):
         for obj in list(group):
-            if any(p.get("name") in ("WallID", "FloorID") for p in obj.iter("property")):
+            if any(p.get("name") == "WallID" for p in obj.iter("property")):
                 group.remove(obj)
 
     # Point the two vanilla structural tilesheets at the game's Content/Maps textures.
@@ -89,16 +92,17 @@ def validate(map_path, sheet_path):
         for index, (old_gid, new_gid) in enumerate(zip(before, after)):
             x, y = index % MAP_WIDTH, index // MAP_WIDTH
             allowed = 1 <= x <= 17 and (
-                (name == "Back" and 1 <= y <= 16) or (name == "Buildings" and y == 3)
+                (name == "Back" and 1 <= y <= 2) or (name == "Buildings" and y == 3)
             )
             if old_gid != new_gid:
                 assert allowed and FIRST_GID <= new_gid < FIRST_GID + SHEET_TILE_COUNT, (
                     f"Unexpected map edit at {name} ({x},{y}): {old_gid} -> {new_gid}"
                 )
     names = {p.get("name") for p in root.iter("property")}
-    assert not names.intersection({"WallIDs", "FloorIDs", "WallID", "FloorID"})
+    assert not names.intersection({"WallIDs", "WallID"})
+    assert {"FloorIDs", "FloorID"}.issubset(names), "Vanilla floor repaint metadata was not preserved"
     assert len(root.findall("objectgroup")) == len(source.findall("objectgroup"))
-    print("PASS: original arcade wallpaper/floor art, Shed2 map structure, no furniture placements.")
+    print("PASS: custom upper wall art, vanilla Shed2 floor and repaint metadata, no furniture placements.")
 
 
 def apply(content_dir):

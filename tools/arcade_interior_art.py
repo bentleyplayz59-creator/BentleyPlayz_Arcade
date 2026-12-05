@@ -2,8 +2,8 @@
 """Original, hand-drawn pixel art for the BentleyPlayz Arcade interior.
 
 The 272x256 canvas maps to a 17x16 tile area at 16 pixels per tile.
-The top 48 pixels are the wall; the remainder is the walkable floor.
-No vanilla artwork is used as a drawing base.
+The top 48 pixels contain original arcade wall trim and blank display panels.
+The map builder leaves the vanilla Shed2 floor untouched.
 """
 from PIL import Image, ImageDraw
 
@@ -79,9 +79,7 @@ def wall_art(d):
             if bit == "1":
                 d.point((23 + xx, 17 + yy), fill=CYAN if (xx + yy) % 3 else PINK)
     rect(d, (20, 28, 35, 29), GOLD)
-    pixel_text(d, "PLAY", 44, 17, CREAM, 1)
-    rect(d, (45, 28, 64, 29), MAGENTA)
-    rect(d, (48, 32, 61, 33), CYAN_D)
+    # Leave the display panel blank for the arcade cabinets that will sit in front of it.
 
     # Center wall marquee: custom ARCADE typography and a bulb border.
     rect(d, (88, 6, 184, 40), INK)
@@ -91,8 +89,7 @@ def wall_art(d):
     for x in range(98, 175, 8):
         d.point((x, 11), fill=PINK if (x // 8) % 2 else CYAN)
         d.point((x, 35), fill=GOLD if (x // 8) % 2 else MAGENTA)
-    pixel_text(d, "ARCADE", 106, 17, CREAM, 2)
-    rect(d, (108, 32, 164, 32), CYAN_D)
+    # Keep the marquee frame unlettered; arcade machines will occupy this wall section.
 
     # Right wall art: pixel trophy and geometric score-board frame.
     rect(d, (199, 8, 262, 38), INK)
@@ -153,12 +150,14 @@ def floor_art(d):
 
 
 def build():
-    image = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+    # Only the top three tile rows are used for custom wall art/baseboard.
+    # Transparent unused rows prevent accidental custom flooring from appearing.
+    image = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    floor_art(draw)
     wall_art(draw)
     assert image.size == (272, 256)
-    assert image.getchannel("A").getextrema() == (255, 255)
+    assert image.crop((0, 0, W, 48)).getchannel("A").getextrema() == (255, 255)
+    assert image.crop((0, 48, W, H)).getchannel("A").getextrema() == (0, 0)
     return image
 
 
