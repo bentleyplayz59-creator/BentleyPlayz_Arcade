@@ -1,7 +1,7 @@
 {
   "Name": "BentleyPlayz Arcade",
   "Author": "BentleyPlayz",
-  "Version": "0.3.9",
+  "Version": "0.4.0",
   "Description": "A custom farm-placeable arcade building with an original arcade interior.",
   "UniqueID": "BentleyPlayz.Arcade",
   "EntryDll": "BentleyPlayz.Arcade.dll",

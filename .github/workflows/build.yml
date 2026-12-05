@@ -81,19 +81,18 @@ jobs:
           import json, xml.etree.ElementTree as ET
           from pathlib import Path
           from PIL import Image
-          root=Path("dist/BentleyPlayz_Arcade")
-          code=root/"Code"
-          content=root/"Content"
+          code=Path("dist/BentleyPlayz_Arcade")
+          content=Path("dist/BentleyPlayz_Arcade_Content")
           dll_manifest=json.loads((code/"manifest.json").read_text())
           cp_manifest=json.loads((content/"manifest.json").read_text())
           changes=json.loads((content/"content.json").read_text())
-          assert dll_manifest["UniqueID"]=="BentleyPlayz.Arcade" and dll_manifest["Version"]=="0.3.9"
-          assert cp_manifest["UniqueID"]=="BentleyPlayz.Arcade.Content" and cp_manifest["Version"]=="0.3.9"
+          assert dll_manifest["UniqueID"]=="BentleyPlayz.Arcade" and dll_manifest["Version"]=="0.4.0"
+          assert cp_manifest["UniqueID"]=="BentleyPlayz.Arcade.Content" and cp_manifest["Version"]=="0.4.0"
           assert cp_manifest["ContentPackFor"]["UniqueID"]=="Pathoschild.ContentPatcher"
           assert any(d["UniqueID"]=="Pathoschild.ContentPatcher" and d["IsRequired"] for d in dll_manifest["Dependencies"])
           assert any(d["UniqueID"]=="BentleyPlayz.Arcade" and d["IsRequired"] for d in cp_manifest["Dependencies"])
-          assert "<Version>0.3.9</Version>" in Path("src/BentleyPlayz.Arcade.csproj").read_text()
-          assert '"0.3.9"' in Path("tools/build_pack.py").read_text()
+          assert "<Version>0.4.0</Version>" in Path("src/BentleyPlayz.Arcade.csproj").read_text()
+          assert '"0.4.0"' in Path("tools/build_pack.py").read_text()
           assert dll_manifest["EntryDll"]=="BentleyPlayz.Arcade.dll" and (code/dll_manifest["EntryDll"]).is_file()
           assert "ContentPackFor" not in dll_manifest
           with Image.open(code/"assets/ArcadeExterior.png") as im: assert im.size==(112,128)
@@ -121,34 +120,35 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           root=Path("dist")
-          mod=root/"BentleyPlayz_Arcade"
-          for name in ("Code/manifest.json","Code/BentleyPlayz.Arcade.dll","Code/assets/ArcadeExterior.png","Code/assets/ArcadeSignFrames.png","Content/manifest.json","Content/content.json","Content/assets/ArcadeInterior.tmx","Content/assets/ArcadeInteriorTiles.png"):
-              assert (mod/name).is_file(), f"Missing: {name}"
+          code=root/"BentleyPlayz_Arcade"
+          content=root/"BentleyPlayz_Arcade_Content"
+          for path in (code/"manifest.json",code/"BentleyPlayz.Arcade.dll",code/"assets/ArcadeExterior.png",code/"assets/ArcadeSignFrames.png",content/"manifest.json",content/"content.json",content/"assets/ArcadeInterior.tmx",content/"assets/ArcadeInteriorTiles.png"):
+              assert path.is_file(), f"Missing: {path}"
           entries=sorted(p.name for p in root.iterdir())
-          assert entries==["BentleyPlayz_Arcade"], entries
+          assert entries==["BentleyPlayz_Arcade","BentleyPlayz_Arcade_Content"], entries
           assert not [str(p) for p in mod.rglob("*.zip")]
           assert Path("preview/ArcadeExterior_preview_x5.png").is_file()
           assert Path("preview/ArcadeInterior_preview_x3.png").is_file()
-          print("PASS: one top-level mod folder containing Code and Content submods; previews separate.")
+          print("PASS: two SMAPI-discoverable sibling folders, each with its manifest at its root; previews separate.")
           PY
       - name: Upload installable mod folder
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: BentleyPlayz-Arcade-0.3.9
+          name: BentleyPlayz-Arcade-0.4.0
           path: dist/
           if-no-files-found: error
           retention-days: 30
       - name: Upload exterior preview
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: BentleyPlayz-Arcade-0.3.9-preview
+          name: BentleyPlayz-Arcade-0.4.0-preview
           path: preview/ArcadeExterior_preview_x5.png
           if-no-files-found: error
           retention-days: 30
       - name: Upload interior preview
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: BentleyPlayz-Arcade-0.3.9-interior-preview
+          name: BentleyPlayz-Arcade-0.4.0-interior-preview
           path: preview/ArcadeInterior_preview_x3.png
           if-no-files-found: error
           retention-days: 30

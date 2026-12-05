@@ -1,6 +1,6 @@
 # BentleyPlayz Arcade
 
-**Current release: 0.3.9**
+**Current release: 0.4.0**
 
 A farm-placeable arcade building for Stardew Valley 1.6.
 
@@ -19,3 +19,8 @@ The interior artwork is drawn from scratch for this mod. Vanilla Shed2 is used o
 Requirements: Stardew Valley 1.6, SMAPI 4.0.0 or later, and Content Patcher.
 
 The installable artifact contains exactly one top-level `BentleyPlayz_Arcade` folder. Inside it are `Code/` (the SMAPI DLL mod) and `Content/` (the Content Patcher pack). Keep both folders together when installing into Mods.
+
+
+## Installation
+
+Install both folders from the release archive directly into `Stardew Valley/Mods`: `BentleyPlayz_Arcade` (SMAPI DLL mod) and `BentleyPlayz_Arcade_Content` (Content Patcher pack). These must be sibling folders; do not place one inside the other. Content Patcher is required.

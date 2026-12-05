@@ -6,15 +6,15 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "dist" / "BentleyPlayz_Arcade"
-CODE = PACK / "Code"
-CONTENT = PACK / "Content"
+CODE = PACK
+CONTENT = ROOT / "dist" / "BentleyPlayz_Arcade_Content"
 ASSETS = CODE / "assets"
 sys.path.insert(0, str(ROOT / "tools"))
 
 from build_arcade_art import build as build_art, build_sign_frames
 from build_arcade_interior import apply as build_interior
 
-VERSION = "0.3.9"
+VERSION = "0.4.0"
 
 
 def main():
